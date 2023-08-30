@@ -1,14 +1,18 @@
 #!/user/bin/python
 import os
 import argparse
-
+import sys
+import scripts.extract_nodes
+import scripts.download_centrifuge_db
+import scripts.run_centrifuge
+import scripts.process_centrifuge
 # Directories
 pkgdir = os.path.dirname(__file__)
 #snkdir = f"{pkgdir}/snakefiles"
 scriptdir = f"{pkgdir}/scripts"
 speciesopts = ['General','Escherichia coli','Enterococcus faecium','Enterococcus faecalis','Salmonella enterica','Staphylococcus aureus']
 dbnames = {'General':1,
-           'Escherichia coli':2,
+           'Escherichia coli':"chromosome_plasmid_db",
            'Enterococcus faecium':3,
            'Enterococcus faecalis':4,
            'Salmonella enterica':5,
@@ -29,6 +33,9 @@ class PriorityPrinting(argparse.Action):
         elif option_string == "-v" or option_string == "--version":
             print(f"plasmidEC version {VERSION}")    
         parser.exit()
+def quit_tool():
+    print("This run of plasmidECQ has ended")
+    exit(1)
 
 def is_valid_dir(arg):
     if not os.path.isdir(arg):
@@ -42,43 +49,61 @@ def is_valid_file(arg,extensions=['fasta','gfa']):
         raise argparse.ArgumentTypeError(f"'{arg}' is not a file of type {' or '.join(extensions)}")
     return(arg)
 
-def main():
-#create a function to pass float ranges
-parser = argparse.ArgumentParser(description='gplas: A tool for binning plasmid-predicted contigs into individual predictions.',formatter_class=argparse.ArgumentDefaultsHelpFormatter,add_help=False)
-parser.register('action','printing',PriorityPrinting)
-parser.add_argument('-i','--input',type=is_valid_file, required=True, help="input .fasta or .gfa file.")
-parser.add_argument('-s','--species',type=str, required=True, help="Select one of: [list] or General",choices=speciesopts)
-parser.add_argument('-l','--length',type=int, default=1000, help="Select one of: [list] or General")
-parser.add_argument('-t','--threads',type=int, default=8, help="Output name used in the gplas files")
-parser.add_argument('-p','--centrifuge_db_path',type=is_valid_dir, default='.', help="Output name used in the gplas files")
-#parser.add_argument('-d','--centrifuge_db_name',type=is_valid_file, default='unnamed', help="Output name used in the gplas files")
-parser.add_argument('-o','--output',type=is_valid_dir, default = ".")
-parser.add_argument('-g','--gplas', action='store_true')
-parser.add_argument('-f','--force', action='store_true')
-parser.add_argument('-h','--help',action='printing',nargs=0,help="Prints this message")
-parser.add_argument('-v','--version',action='printing',nargs=0,help="Prints plasmidEC version")
-args = parser.parse_args()
+def main(args = sys.argv[1:]):
+    #create a function to pass float ranges
+    parser = argparse.ArgumentParser(description='gplas: A tool for binning plasmid-predicted contigs into individual predictions.',formatter_class=argparse.ArgumentDefaultsHelpFormatter,add_help=False)
+    parser.register('action','printing',PriorityPrinting)
+    parser.add_argument('-i','--input',type=is_valid_file, required=True, help="input .fasta or .gfa file.")
+    parser.add_argument('-s','--species',type=str, required=True, help="Select one of: [list] or General",choices=speciesopts)
+    parser.add_argument('-l','--length',type=int, default=1000, help="Select one of: [list] or General")
+    parser.add_argument('-t','--threads',type=int, default=8, help="Output name used in the gplas files")
+    parser.add_argument('-p','--centrifuge_db_path',type=is_valid_dir, default='.', help="Output name used in the gplas files")
+    #parser.add_argument('-d','--centrifuge_db_name',type=is_valid_file, default='unnamed', help="Output name used in the gplas files")
+    parser.add_argument('-o','--output',type=is_valid_dir, default = ".")
+    paraser.add_argument('-d','--download',action='store_true')
+    parser.add_argument('-g','--gplas', action='store_true')
+    parser.add_argument('-f','--force', action='store_true')
+    parser.add_argument('-h','--help',action='printing',nargs=0,help="Prints this message")
+    parser.add_argument('-v','--version',action='printing',nargs=0,help="Prints plasmidEC version")
+    args = parser.parse_args()
 
-# Checks
-cent_db_name = dbnames[args.species]
-is_valid_file(f"{args.centrifuge_db_path}/{cent_db_name}",['.db'])
+    # Checks
+    cent_db_name = dbnames[args.species]
+    db_path = os.path.join(args.centrifuge_db_path, cent_db_name)
+    is_valid_file(db_path,['.3.cf'])
 
-#if not os.path.isfile(f"{centrifuge_db_path}/{cent_db_name}"):
-#    print(f"Database {cent_db_name} is not found in path {centrifuge_db_path}. Please download the database")
-#else: 
-#    print(f"PlasmidEC will run on species {species} using the database in {centrifuge_db_path} called {cent_db_name}")
-
-
-# Create logs directory in output dir
-outdir = os.path.join(f"{args.output}","{args.name}")
-os.makedirs(f"{outdir}/logs"))
-
-# Run centrifuge
-
-# Transform centrifuge output
-
-# Gather results/ gplas parsing
-
-# Write plasmid contigs
+    if not os.path.isfile(f"{centrifuge_db_path}/{cent_db_name}") and not args.download:
+        print(f"Database {cent_db_name} is not found in path {centrifuge_db_path}. Please download the database")
+        quit_tool()
+    elif not os.path.isfile(f"{centrifuge_db_path}/{cent_db_name}") and args.download:
+        print(f"Database {cent_db_name} is not found in path {centrifuge_db_path}. We will be downloading this database now. This might take a while...")
+        download_centrifuge_db.download(cent_db_name,centrifuge_db_path)
+    else: 
+        print(f"PlasmidEC will run on species {species} using the database in {centrifuge_db_path} called {cent_db_name}")
 
 
+    # Create logs directory in output dir
+    outdir = os.path.join(f"{args.output}","{args.name}")
+    os.makedirs(f"{outdir}/logs")
+
+    inname, informat = os.path.splitext(args.input)[1:].lower()
+    fastaname  = os.path.join(outdir, f"{inname}.fasta")
+    # Extract nodes
+    sequence_map = extract_nodes.extract_nodes(args.input, args.output, inname, informat,args.length)
+
+    # Run centrifuge
+    run_centrifuge.run(fastaname,outdir,db_path,args.threads)
+
+    # Transform centrifuge output
+    wide_counts = process_centrifuge.process(outdir,inname,outdir)
+
+
+    # Gather results/ gplas parsing
+    if args.gplas:
+        process_centrifuge.gplas(wide_counts, sequence_map, outdir,inname)
+
+    # Write plasmid contigs
+
+
+if __name__ == "__main__":
+    main()
