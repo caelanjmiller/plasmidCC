@@ -48,7 +48,7 @@ def extract_gplas(wide_counts, sequence_map, outdir, inname):
     wide_counts.to_csv(output_file, sep="\t",index=False)
  
 def process(indir, inname,outdir,gplas = False):
-    input_path = os.path.join(indir,"extended_results.txt")
+    input_path = os.path.join(indir,f"{inname}_centrifuge_results.txt")
     output_path = os.path.join(outdir,f"{inname}_centrifuge_classified.txt")
     centrifuge_raw =  pd.read_csv(input_path, sep="\t", header=0)
 

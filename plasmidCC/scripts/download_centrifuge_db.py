@@ -9,13 +9,11 @@ database_urls = {
 def download(cent_db_name, centrifuge_db_path):
     print(f"Downloading the database {cent_db_name} into {centrifuge_db_path}")
     database_url = database_urls[cent_db_name]
-    tarpath = os.path.join(centrifuge_db_path,f"{cent_db_name}.3.cf")
+    tarpath = os.path.join(centrifuge_db_path,f"{cent_db_name}.tar.gz")
     http = urllib3.PoolManager()
 
     with http.request('GET',database_url,preload_content=False) as response:
         if response.status == 200:
-            print(os.path.abspath(os.path.dirname(__file__)))
-
             with open(tarpath,'wb') as out_file:
                 for chunk in response.stream(8192):
                     out_file.write(chunk)

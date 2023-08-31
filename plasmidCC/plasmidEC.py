@@ -2,10 +2,14 @@
 import os
 import argparse
 import sys
-import scripts.extract_nodes
-import scripts.download_centrifuge_db
-import scripts.run_centrifuge
-import scripts.process_centrifuge
+from scripts import extract_nodes
+from scripts import download_centrifuge_db
+from scripts import run_centrifuge
+from scripts import process_centrifuge
+#import scripts.extract_nodes
+#from scripts.download_centrifuge_db import download
+#import scripts.run_centrifuge
+#import scripts.process_centrifuge
 # Directories
 pkgdir = os.path.dirname(__file__)
 #snkdir = f"{pkgdir}/snakefiles"
@@ -49,6 +53,9 @@ def is_valid_file(arg,extensions=['fasta','gfa']):
         raise argparse.ArgumentTypeError(f"'{arg}' is not a file of type {' or '.join(extensions)}")
     return(arg)
 
+
+
+
 def main(args = sys.argv[1:]):
     #create a function to pass float ranges
     parser = argparse.ArgumentParser(description='gplas: A tool for binning plasmid-predicted contigs into individual predictions.',formatter_class=argparse.ArgumentDefaultsHelpFormatter,add_help=False)
@@ -60,7 +67,8 @@ def main(args = sys.argv[1:]):
     parser.add_argument('-p','--centrifuge_db_path',type=is_valid_dir, default='.', help="Output name used in the gplas files")
     #parser.add_argument('-d','--centrifuge_db_name',type=is_valid_file, default='unnamed', help="Output name used in the gplas files")
     parser.add_argument('-o','--output',type=is_valid_dir, default = ".")
-    paraser.add_argument('-d','--download',action='store_true')
+    parser.add_argument('-d','--download',action='store_true')
+    parser.add_argument('-n','--name',type=str, default="plasmidECQ_run")
     parser.add_argument('-g','--gplas', action='store_true')
     parser.add_argument('-f','--force', action='store_true')
     parser.add_argument('-h','--help',action='printing',nargs=0,help="Prints this message")
@@ -69,30 +77,40 @@ def main(args = sys.argv[1:]):
 
     # Checks
     cent_db_name = dbnames[args.species]
-    db_path = os.path.join(args.centrifuge_db_path, cent_db_name)
-    is_valid_file(db_path,['.3.cf'])
+    db_path = os.path.abspath(os.path.join(args.centrifuge_db_path, cent_db_name))
+    centrifuge_db_path = os.path.abspath(args.centrifuge_db_path)
+    #is_valid_file(db_path,['.3.cf'])
 
-    if not os.path.isfile(f"{centrifuge_db_path}/{cent_db_name}") and not args.download:
+    if not os.path.isfile(f"{centrifuge_db_path}/{cent_db_name}.3.cf") and not args.download:
         print(f"Database {cent_db_name} is not found in path {centrifuge_db_path}. Please download the database")
         quit_tool()
-    elif not os.path.isfile(f"{centrifuge_db_path}/{cent_db_name}") and args.download:
+    elif not os.path.isfile(f"{centrifuge_db_path}/{cent_db_name}.3.cf") and args.download:
         print(f"Database {cent_db_name} is not found in path {centrifuge_db_path}. We will be downloading this database now. This might take a while...")
         download_centrifuge_db.download(cent_db_name,centrifuge_db_path)
     else: 
-        print(f"PlasmidEC will run on species {species} using the database in {centrifuge_db_path} called {cent_db_name}")
+        print(f"PlasmidEC will run on species {args.species} using the database in {centrifuge_db_path} called {cent_db_name}")
 
 
     # Create logs directory in output dir
-    outdir = os.path.join(f"{args.output}","{args.name}")
-    os.makedirs(f"{outdir}/logs")
+    infilename = os.path.basename(args.input) # filename with extension
+    inname, informat = os.path.splitext(infilename) # filename and extension
+    outdir = os.path.abspath(os.path.join(f"{args.output}",f"{inname}"))
+    print(f"Files will be stored in {outdir}")
+    if not os.path.isdir(outdir):
+        os.makedirs(outdir)
+        os.makedirs(f"{outdir}/logs")
+    elif not os.path.isdir(f"{outdir}/logs"):
+        os.makedirs(f"{outdir}/logs")
 
-    inname, informat = os.path.splitext(args.input)[1:].lower()
+
+    print(inname,informat)
     fastaname  = os.path.join(outdir, f"{inname}.fasta")
     # Extract nodes
-    sequence_map = extract_nodes.extract_nodes(args.input, args.output, inname, informat,args.length)
+    sequence_map = extract_nodes.extract_nodes(args.input, outdir, inname, informat,args.length)
 
     # Run centrifuge
-    run_centrifuge.run(fastaname,outdir,db_path,args.threads)
+    if not os.path.isfile(f"{outdir}/{inname}_centrifuge_results.txt"):
+        run_centrifuge.run(fastaname,outdir,db_path,args.threads,inname)
 
     # Transform centrifuge output
     wide_counts = process_centrifuge.process(outdir,inname,outdir)
@@ -100,7 +118,7 @@ def main(args = sys.argv[1:]):
 
     # Gather results/ gplas parsing
     if args.gplas:
-        process_centrifuge.gplas(wide_counts, sequence_map, outdir,inname)
+        process_centrifuge.extract_gplas(wide_counts, sequence_map, outdir,inname)
 
     # Write plasmid contigs
 

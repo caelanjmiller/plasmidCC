@@ -30,6 +30,7 @@ def remove_short_contigs(sequences, outname, minlen):
 
 def extract_nodes(filename,outdir,inname,informat,minlen):
     outname = os.path.join(outdir, f"{inname}.fasta")
+    informat = informat.strip(".")
     if informat == "gfa":
         sequences = extract_gfa(filename,outname,minlen)
     elif informat == "fasta":
