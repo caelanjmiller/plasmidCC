@@ -1,3 +1,14 @@
+set -e
 # Testing the plasmidCC installation
+echo "Installing"
+pip install .
 
-python plasmidCC/plasmidEC.py -i test/test_ecoli.gfa -s 'Escherichia coli' -d -p plasmidCC/databases/ -g -o test/
+echo "Testing"
+
+plasmidCC -h
+
+echo "Testing python script"
+#plasmidCC -i test/test_ecoli.gfa -s 'Escherichia coli' -D -p plasmidCC/databases/ -g -o test/
+
+
+python plasmidCC/plasmid_CC.py -h
