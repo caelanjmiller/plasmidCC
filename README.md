@@ -30,7 +30,7 @@ A conda installation is required to run plasmidCC
 
 Create a conda environment for plasmidCC
 ```
-conda create --name plasmidCC -c bioconda --yes python=3.10
+conda create --name plasmidCC -c bioconda --yes python=3.10 mamba
 conda activate plasmidCC
 ```
 
@@ -50,11 +50,10 @@ pip install .
 
 Run plasmidCC:
 ```
-plasmidCC -i testdata/E_coli_test.fasta -o E_coli_test -s "Escherichia coli" -d
+plasmidCC -i testdata/E_coli_test.gfa -o test -n testEcoli -s "Escherichia coli" -D -n testEcoli
 ```
-Upon first time usage, plasmidEC will automatically install its dependencies via conda and download the databases used by the tools. 
 
-*Note: Since several databases will be downloaded and at least 3 different tools are required, the installation of plasmidEC might take some time (~20 min), depending on your internet bandwith.*  
+This will use the test gfa file as input (-i), put in in the 'test' output directory (-o) under the subdirectory named testEcoli (-n), it will look for the E coli database (-s) in the current directory and when not found, it will download it (-D). 
 
 ## Usage
 
@@ -64,7 +63,7 @@ As input, plasmidCC takes assembled contigs in **.fasta** format **or** an assem
 with [SPAdes genome assembler](https://github.com/ablab/spades) or with [Unicycler](https://github.com/rrwick/Unicycler).
 
 ### Quick usage
-Out of the box, plasmidEC can be used to predict plasmid contigs of _E. coli_, _K. pneumoniae_, _A. baumannii_, _S. enterica_, _P. aeruginosa_, _E. faecium_, _E. faecalis_ and _S. aureus_. You must specify the species using the **-s** flag. For example:
+Out of the box, plasmidCC can be used to predict plasmid contigs of _E. coli_, _K. pneumoniae_, _A. baumannii_, _S. enterica_, _P. aeruginosa_, _E. faecium_, _E. faecalis_ and _S. aureus_. You must specify the species using the **-s** flag. For example:
 
 ```
 plasmidCC -i testdata/K_pneumoniae_test.fasta -o K_pneumoniae_test -s "Klebsiella pneumoniae"
@@ -80,7 +79,7 @@ plasmidCC -i testdata/K_pneumoniae_test.fasta -o K_pneumoniae_test -s "Klebsiell
 -For optimal performance of this feature, we advise to use an assembly graph (in **.gfa** format) as an input for plasmidCC. See an example command below:
 
 ```
-plasmidCC -i testdata/E_coli_graph.gfa -o E_coli_gplas -s "Escherichia coli" -g
+plasmidCC -i testdata/E_coli_test.gfa -o test -n testEcoli_gplas -s "Escherichia coli" -D -n testEcoli -g
 ```
 The gplas-compatible output is a **tab separated** file, located at: ${output}/**gplas_format**/${file_name}_plasmid_prediction.tab. See an example below:
 
@@ -102,34 +101,43 @@ head -n 10 E_coli_gplas/gplas_format/E_coli_graph_plasmid_prediction.tab
 
 
 ### Other species
-It is possible to use plasmidEC for other species. However, the following step will need to be completed:
+It is possible to use plasmidCC for other species. However, the following step will need to be completed:
 - 1. A Centrifuge model for the desired species will have to be constructed. The location and name of this model is specified by using the **-p** and **-d** flags. Instructions on how to do this can be found [here](https://ccb.jhu.edu/software/centrifuge/manual.shtml#custom-database).
 
 
 ### All options
 ```
-$ bash plasmidEC.sh -h
-usage: bash plasmidEC.sh [-i INPUT] [-o OUTPUT] [options]
+$ plasmidCC -h
+usage: plasmidCC -i INPUT [-p CENTRIFUGE_DB_PATH] [-o OUTPUT]
+                 (-s {General,Escherichia coli,Enterococcus faecium,Enterococcus faecalis,Salmonella enterica,Staphylococcus aureus} | -d CENTRIFUGE_DB_NAME)
+                 [-l LENGTH] [-t THREADS] [-D] [-n NAME] [-g] [-f] [-h] [-v]
 
-Mandatory arguments:
-  -i INPUT              input .fasta or .gfa file
-  -o OUTPUT             output directory
+PlasmidCC: a centrifuge based plasmid prediction tool
 
-Optional arguments:
-  -h                     Display this help message and exit.
-  -n NAME                Name for output files. (Default: Basename of input file).
-  -c CLASSIFIERS         Classifiers to be used, in lowercase and separated by a comma.
-  -s SPECIES             Select one of the pre-loaded species ("Escherichia coli", "Klebsiella pneumoniae", "Acinetobacter baumannii", "Salmonella enterica", "Pseudomonas aeruginosa", "Enterococcus faecium", "Enterococcus faecalis", "Staphylococcus aureus").
-  -l LENGTH              Minimum length of contigs to be classified (default = 1000).
-  -t THREADS             nr. of threads used by Centrifuge, Platon and RFPlasmid (default = 8).
-  -p CENTRIFUGE DB PATH  Full path for a custom Centrifuge DB. Needed for using plasmidEC with species other than pre-loaded species. Not compatible with -s.
-  -d CENTRIFUGE DB NAME  Name of the custom Centrifuge DB. Not compatible with -s.
-  -r RFPLASMID MODEL     Name of the rfplasmid model selected. Needed for using plasmidEC with species other than pre-loaded species. Not compatible with -s.
-  -q QUICK               Run only one tool to speed up predictions (E. coli = Centrifuge, E. faecalis = mlplasmids, E. faecium = mlplasmids, S. enterica = Centrifuge, S. aureus= Platon) 
-  -g                     Write gplas formatted output.
-  -m                     Use minority vote to classify contigs as plasmid-derived.
-  -f                     Force overwriting of output dir.
-  -v                     Display version nr. and exit.
+General:
+  -i INPUT, --input INPUT
+                        input .fasta or .gfa file. (default: None)
+  -p CENTRIFUGE_DB_PATH, --centrifuge_db_path CENTRIFUGE_DB_PATH
+                        Output name used in the gplas files (default: .)
+  -o OUTPUT, --output OUTPUT
+  -s {General,Escherichia coli,Enterococcus faecium,Enterococcus faecalis,Salmonella enterica,Staphylococcus aureus}, --species {General,Escherichia coli,Enterococcus faecium,Enterococcus faecalis,Salmonella enterica,Staphylococcus aureus}
+                        Select one of: [list] or General (default: None)
+  -d CENTRIFUGE_DB_NAME, --centrifuge_db_name CENTRIFUGE_DB_NAME
+                        Output name used in the gplas files (default: unnamed)
+
+Parameters:
+  -l LENGTH, --length LENGTH
+                        Select one of: [list] or General (default: 1000)
+  -t THREADS, --threads THREADS
+                        Output name used in the gplas files (default: 8)
+  -D, --download
+  -n NAME, --name NAME
+  -g, --gplas
+  -f, --force
+
+Info:
+  -h, --help            Prints this message (default: None)
+  -v, --version         Prints plasmidCC version (default: None)
 ```
 
 ## Output Files
