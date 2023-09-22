@@ -10,14 +10,17 @@ from rich import print
 from plasmidCC.version import version as VERSION
 
 # Directories
+# Current installed directory
 pkgdir = os.path.dirname(__file__)
+
 #snkdir = f"{pkgdir}/snakefiles"
 scriptdir = f"{pkgdir}/scripts"
 
+# Database names for embedded species
 speciesopts = ['General','Escherichia coli','Enterococcus faecium','Enterococcus faecalis','Salmonella enterica','Staphylococcus aureus']
 dbnames = {'General':1,
            'Escherichia coli':"chromosome_plasmid_db",
-           'Enterococcus faecium':3,
+           'Enterococcus faecium':"E_faecium_c_plasmid_db",
            'Enterococcus faecalis':4,
            'Salmonella enterica':5,
            'Staphylococcus aureus':6,
@@ -35,19 +38,24 @@ class PriorityPrinting(argparse.Action):
 
 
 def main(args = sys.argv[1:]):
-    #create a function to pass float ranges
+    """
+    Main function creates an argument parser for CLI running. It checks input files and runs the plasmidCC main functionalities.
+    """
     parser = argparse.ArgumentParser(description='PlasmidCC: a centrifuge based plasmid prediction tool',formatter_class=argparse.ArgumentDefaultsHelpFormatter,add_help=False)
     parser.register('action','printing',PriorityPrinting)
 
+    # argument group for general parameters
     inputgroup = parser.add_argument_group("General")
     inputgroup.add_argument('-i','--input',type=utils.is_valid_file, required=True, help="input .fasta or .gfa file.")
     inputgroup.add_argument('-p','--centrifuge_db_path',type=utils.is_valid_dir, default='.', help="Output name used in the gplas files")
     inputgroup.add_argument('-o','--output',type=utils.is_valid_dir, default = ".")
     
+    # User can either select embedded species or own supplied db
     databasegroup = inputgroup.add_mutually_exclusive_group(required=True)
     databasegroup.add_argument('-s','--species',type=str, help="Select one of: [list] or General",choices=speciesopts)
     databasegroup.add_argument('-d','--centrifuge_db_name',default='unnamed', help="Output name used in the gplas files")
     
+    # Customizable parameters in argument group
     paramgroup = parser.add_argument_group("Parameters")
     paramgroup.add_argument('-l','--length',type=int, default=1000, help="Select one of: [list] or General")
     paramgroup.add_argument('-t','--threads',type=int, default=8, help="Output name used in the gplas files")
@@ -61,17 +69,19 @@ def main(args = sys.argv[1:]):
     infogroup.add_argument('-v','--version',action='printing',nargs=0,help="Prints plasmidCC version")
     args = parser.parse_args()
 
-    # Checks
+    # Checks if user supplied db or species name and if exists
     if args.species:
         cent_db_name = dbnames[args.species]
     elif args.centrifuge_db_name:
         cent_db_name = args.centrifuge_db_name
         cent_db_name = utils.verify_user_db(cent_db_name)
-
+    
+    # Establish absolute paths to database
     db_path = os.path.abspath(os.path.join(args.centrifuge_db_path, cent_db_name))
     centrifuge_db_path = os.path.abspath(args.centrifuge_db_path)
     #is_valid_file(db_path,['.3.cf'])
 
+    # Checks if the database exists and if the user wants to explicitly download it from our Zenodo
     if not os.path.isfile(f"{centrifuge_db_path}/{cent_db_name}.3.cf") and not args.download:
         print(f"[bold red] Database {cent_db_name} is not found in path {centrifuge_db_path}. Please download the database [/bold red]")
         utils.quit_tool(-1)
@@ -82,11 +92,18 @@ def main(args = sys.argv[1:]):
         print(f"[bold green] PlasmidCC will run using the database in {centrifuge_db_path} called {cent_db_name} [/bold green]")
 
 
-    # Create logs directory in output dir
     infilename = os.path.basename(args.input) # filename with extension
-    inname, informat = os.path.splitext(infilename) # filename and extension
+
+    # Check if the user specified a run name or to use file name data
+    if args.name:
+        inname = args.name
+        _, informat = os.path.splitext(infilename)
+    else:
+        inname, informat = os.path.splitext(infilename) # filename and extension
+
     outdir = os.path.abspath(os.path.join(f"{args.output}",f"{inname}"))
     print(f"[bold green] Files will be stored in {outdir} [/bold green]")
+
     if not os.path.isdir(outdir):
         os.makedirs(outdir)
         os.makedirs(f"{outdir}/logs")
@@ -94,13 +111,14 @@ def main(args = sys.argv[1:]):
         os.makedirs(f"{outdir}/logs")
 
     fastaname  = os.path.join(outdir, f"{inname}.fasta")
-    # Extract nodes
+    # Extract nodes from gfa file 
+    # TODO: add normal fasta functionality for plasmidCC
     print("[bold yellow] Extracting assembly graph nodes... [/bold yellow]",end="\r")
     sequence_map = extract_nodes.extract_nodes(args.input, outdir, inname, informat,args.length)
     print("[bold green] Graph node Extraction complete [/bold green]")
     # Run centrifuge
 
-
+    # If centrifuge isn't done, call snakemake to run it
     if not os.path.isfile(f"{outdir}/{inname}_centrifuge_results.txt"):
         print("[bold yellow] Running centrifuge... [/bold yellow]",end="\r")
         run_centrifuge.run(fastaname,outdir,db_path,args.threads,inname)
