@@ -2,8 +2,10 @@ import os
 import urllib3
 import tarfile
 
+# Dictionary with dbs
 database_urls = {
-    "chromosome_plasmid_db": "https://zenodo.org/record/1311641/files/chromosome_plasmid_db.tar.gz"
+    "chromosome_plasmid_db": "https://zenodo.org/record/1311641/files/chromosome_plasmid_db.tar.gz",
+    "E_faecium_c_plasmid_db": ""
 }
 
 def download(cent_db_name, centrifuge_db_path):
