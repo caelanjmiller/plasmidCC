@@ -17,13 +17,15 @@ pkgdir = os.path.dirname(__file__)
 scriptdir = f"{pkgdir}/scripts"
 
 # Database names for embedded species
-speciesopts = ['General','Escherichia coli','Enterococcus faecium','Enterococcus faecalis','Salmonella enterica','Staphylococcus aureus']
-dbnames = {'General':1,
+speciesopts = ['General','Escherichia coli','Enterococcus faecium','Enterococcus faecalis','Salmonella enterica','Staphylococcus aureus','Acinetobacter baumannii','Klebsiella pneumoniae']
+dbnames = {'General':'general_plasmid_db',
            'Escherichia coli':"chromosome_plasmid_db",
            'Enterococcus faecium':"E_faecium_c_plasmid_db",
-           'Enterococcus faecalis':4,
-           'Salmonella enterica':5,
-           'Staphylococcus aureus':6,
+           'Enterococcus faecalis':"E_faecalis_c_plasmid_db",
+           'Salmonella enterica':"S_enterica_plasmid_db",
+           'Staphylococcus aureus':"S_aureus_plasmid_db",
+           'Acinetobacter baumannii':'A_baumannii_plasmid_db',
+           'Klebsiella pneumoniae':'K_pneumoniae_plasmid_db'
           }
 
 default_db_path = f"{scriptdir}/databases/centrifuge"

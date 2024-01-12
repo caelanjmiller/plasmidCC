@@ -2,8 +2,11 @@
 !plasmidCC/scripts/*.py
 !*/*.py
 !*/envs/centrifuge.yaml
-
-
+plasmidCC/databases/*
+test/*
+!test/test_ecoli.gfa
+.snakemake/
+version.py
 # Editors
 .vscode/
 .idea/

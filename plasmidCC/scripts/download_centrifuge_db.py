@@ -5,7 +5,13 @@ import tarfile
 # Dictionary with dbs
 database_urls = {
     "chromosome_plasmid_db": "https://zenodo.org/record/1311641/files/chromosome_plasmid_db.tar.gz",
-    "E_faecium_c_plasmid_db": ""
+    "E_faecium_c_plasmid_db": "https://zenodo.org/records/10472051/files/E_faecium_centrifuge_db.tar.gz",
+    "E_faecalis_c_plasmid_db": "https://zenodo.org/records/10471306/files/E_faecalis_centrifuge_db.tar.gz",
+    "A_baumannii_plasmid_db": "https://zenodo.org/record/7326823/files/A_baumannii_plasmid_db.tar.gz",
+    "S_aureus_plasmid_db":"https://zenodo.org/record/7133406/files/S_aureus_plasmid_db.tar.gz",
+    "S_enterica_plasmid_db":"https://zenodo.org/record/7133407/files/S_enterica_plasmid_db.tar.gz",
+    "K_pneumoniae_plasmid_db": "https://zenodo.org/record/7194565/files/K_pneumoniae_plasmid_db.tar.gz",
+    "general_plasmid_db":"https://zenodo.org/record/7431957/files/general_plasmid_db.tar.gz"
 }
 
 def download(cent_db_name, centrifuge_db_path):

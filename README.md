@@ -1,6 +1,4 @@
-<p align="center">
-<img src="plasmidEC_logo.svg" alt="logo_package" width="600">
-</p>
+# PlasmidCC
 
 PlasmidCC is a Centrifuge based plasmid classification tool.
 
@@ -8,6 +6,7 @@ PlasmidCC predicts the origin of contigs (plasmid or chromosome).
 
 PlasmidCC is a generalization of [PlasmidEC](https://gitlab.com/mmb-umcu/plasmidEC), which uses multiple classification tools to classify plasmids in _E. coli_ isolates.
 ## Table of contents
+* [Quick start guide](#quickstart)
 * [Requirements](#requirements)
 * [Supported tools](#supported-tools)
 * [Installation](#installation)
@@ -19,6 +18,30 @@ PlasmidCC is a generalization of [PlasmidEC](https://gitlab.com/mmb-umcu/plasmid
     * [All options](#all-options)   
 * [Output files](#output-files)
 * [Acknowledgements](#acknowledgements)
+* [Developer notes](#developer-notes)
+
+## Quick start guide
+
+A quick explanation and starting guide for plasmidCC:
+PlasmidCC requires a .gfa file as input (.fasta files are not implemented yet, but most of the code is there). 
+The tool will extract the sequences from the gfa file and will use snakemake and conda to run centrifuge on this fasta file.
+
+To install the tool, run ``` pip install . ``` in the plasmidCC directory, where setup.py is located.
+
+To test the tool run
+```
+plasmidCC -h
+```
+
+To run the test example for _E. coli_, run the following command:
+
+```
+plasmidCC -i testdata/E_coli_test.gfa -o test -n testEcoli -s "Escherichia coli" -D
+```
+This will take the test gfa file in `testdata/`, run plasmidCC using the "Escherichia coli" database. This database is not yet downloaded, so we include `-D` to tell the tool that we want to download the database and put it in the default datbase directory `./databases/`. We give the run the name `testEcoli`
+
+
+
 
 ## Requirements
 A conda installation is required to run plasmidCC
@@ -202,4 +225,12 @@ head -n 5 E_coli_test/all_predictions.csv
 | S9\_LN:i:197587\_dp:f:1.094028026559923   | chromosome | centrifuge | E\_coli\_test |
 | S2\_LN:i:341820\_dp:f:1.0689129784313414  | chromosome | centrifuge | E\_coli\_test |
 
+# Developer notes
+Note for developers (this note will be removed after the final release): the tool starts in plasmidCC.py and imports all other functions it needs. This plasmidCC.py file basically only contains argument parsing and input sanitation. So a quick overview of the process flow:
 
+- `download_centrifuge_db.py` if the specified database directory doesn't contain the database files and the `-D` flag is added
+- `extract_nodes.py` to extract the sequences from the gfa file (here the preliminary code lives for `.fasta` functionality)
+- `run_centrifuge.py` runs snakemake on `run_centrifuge.smk`, does the actual classification
+- `process_centrifuge.py` checks the classification results, adds 'unclassified' labels where necessary and generates the output. Adds gplas output if `-g` is added.
+
+The `utils.py` script contains some general stuff like checking if a directory exists, and returning codes.
