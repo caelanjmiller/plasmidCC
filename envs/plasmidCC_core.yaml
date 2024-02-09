@@ -1,0 +1,12 @@
+name: plasmidCC_core
+channels:
+  - bioconda
+  - conda-forge
+  - defaults
+dependencies:
+  - biopython=1.83=py312h98912ed_0
+  - centrifuge-core=1.0.4.1=h43eeafb_0
+  - pandas=2.2.0=py312hfb8ada1_0
+  - python=3.12.1=hab00c5b_1_cpython
+  - rich=13.7.0=pyhd8ed1ab_0
+  - urllib3=2.2.0=pyhd8ed1ab_0

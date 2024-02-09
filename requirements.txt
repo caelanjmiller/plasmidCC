@@ -1,5 +1,4 @@
 biopython
-snakemake==8.1.1
-urllib3
 pandas
 rich
+urllib3
