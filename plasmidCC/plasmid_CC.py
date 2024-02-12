@@ -27,8 +27,9 @@ dbnames = {'General':'general_plasmid_db',
            'Acinetobacter baumannii':'A_baumannii_plasmid_db',
            'Klebsiella pneumoniae':'K_pneumoniae_plasmid_db'
           }
-
+#TODO: this path is never used?
 default_db_path = f"{scriptdir}/databases/centrifuge"
+
 
 class PriorityPrinting(argparse.Action):
     def __call__(self, parser, namespace, values, option_string=None):
@@ -49,6 +50,7 @@ def main(args = sys.argv[1:]):
     # argument group for general parameters
     inputgroup = parser.add_argument_group("General")
     inputgroup.add_argument('-i','--input',type=utils.is_valid_file, required=True, help="input .fasta or .gfa file.")
+    #TODO default db_path should be "{pkgdir}/databases"?
     inputgroup.add_argument('-p','--centrifuge_db_path',type=utils.is_valid_dir, default='.', help="Output name used in the gplas files")
     inputgroup.add_argument('-o','--output',type=utils.is_valid_dir, default = ".")
     
@@ -120,7 +122,7 @@ def main(args = sys.argv[1:]):
     print("[bold green] Graph node Extraction complete [/bold green]")
     # Run centrifuge
 
-    # If centrifuge isn't done, call snakemake to run it
+    # If centrifuge isn't done, run it
     if not os.path.isfile(f"{outdir}/{inname}_centrifuge_results.txt"):
         print("[bold yellow] Running centrifuge... [/bold yellow]",end="\r")
         run_centrifuge.run(fastaname,outdir,db_path,args.threads,inname)
