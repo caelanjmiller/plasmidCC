@@ -129,7 +129,7 @@ def main(args = sys.argv[1:]):
         print("[bold green] Running centrifuge complete!             [/bold green]")
     else:
         print("[bold yellow] Centrifuge files are already present. Are you sure all input is correct? [/bold yellow]")
-
+#TODO the above else:print statement is only a warning? the workflow keeps going. Is this intended?
     # Transform centrifuge output
     print("[bold yellow] Processing centrifuge data... [/bold yellow]", end="\r")
     wide_counts = process_centrifuge.process(outdir,inname,outdir)

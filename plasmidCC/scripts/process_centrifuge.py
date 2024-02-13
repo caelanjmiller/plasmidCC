@@ -45,7 +45,7 @@ def extract_gplas(wide_counts, sequence_map, outdir, inname):
     wide_counts['final_classification'] = wide_counts['final_classification'].str.replace('chromosome', 'Chromosome')
 
     # Modify data frame to fit gplas requirements
-    wide_counts = wide_counts.iloc[:, [5, 6, 7, 0]]
+    wide_counts = wide_counts.iloc[:, [5, 6, 7, 0]]#TODO use loc for readability?
     
     wide_counts.columns = ['Prob_Chromosome', 'Prob_Plasmid', 'Prediction', 'Contig_name']
     wide_counts.loc[:,'Contig_length'] = wide_counts.loc[:,"Contig_name"].map(sequence_lengths)
