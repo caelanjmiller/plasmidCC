@@ -13,9 +13,6 @@ from plasmidCC.version import version as VERSION
 # Current installed directory
 pkgdir = os.path.dirname(__file__)
 
-#snkdir = f"{pkgdir}/snakefiles"
-scriptdir = f"{pkgdir}/scripts"
-
 # Database names for embedded species
 speciesopts = ['General','Escherichia coli','Enterococcus faecium','Enterococcus faecalis','Salmonella enterica','Staphylococcus aureus','Acinetobacter baumannii','Klebsiella pneumoniae']
 dbnames = {'General':'general_plasmid_db',
@@ -27,8 +24,8 @@ dbnames = {'General':'general_plasmid_db',
            'Acinetobacter baumannii':'A_baumannii_plasmid_db',
            'Klebsiella pneumoniae':'K_pneumoniae_plasmid_db'
           }
-#TODO: this path is never used?
-default_db_path = f"{scriptdir}/databases/centrifuge"
+
+default_db_path = f"{pkgdir}/databases"
 
 
 class PriorityPrinting(argparse.Action):
@@ -50,8 +47,7 @@ def main(args = sys.argv[1:]):
     # argument group for general parameters
     inputgroup = parser.add_argument_group("General")
     inputgroup.add_argument('-i','--input',type=utils.is_valid_file, required=True, help="input .fasta or .gfa file.")
-    #TODO default db_path should be "{pkgdir}/databases"?
-    inputgroup.add_argument('-p','--centrifuge_db_path',type=utils.is_valid_dir, default='.', help="Output name used in the gplas files")
+    inputgroup.add_argument('-p','--centrifuge_db_path',type=utils.is_valid_dir, default=default_db_path, help="Output name used in the gplas files")
     inputgroup.add_argument('-o','--output',type=utils.is_valid_dir, default = ".")
     
     # User can either select embedded species or own supplied db
