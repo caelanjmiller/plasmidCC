@@ -1,6 +1,5 @@
 import os
-from Bio import SeqIO
-
+from Bio.SeqIO.FastaIO import SimpleFastaParser
 
 def extract_gfa(filename,outname,minlen):
     '''
@@ -25,15 +24,15 @@ def extract_gfa(filename,outname,minlen):
     return sequences
     
     
-
+#TODO use the same terms in extract_fasta nad extract_gfa: header/sequence_id | seq/sequence
 def extract_fasta(filename,outname,minlen):
     """
     creates dictionary with fasta headers and sequences
     """
     sequences = {}
     with open(filename, 'r') as fasta_file:
-        for record in seqIO.parse(fasta_file,"fasta"):
-            sequences[record.id] = str(record.seq)
+        for header, seq in SimpleFastaParser(fasta_file):
+            sequences[f">{header}"] = str(seq)
     return sequences
 
 
@@ -58,7 +57,7 @@ def extract_nodes(filename,outdir,inname,informat,minlen):
     if informat == "gfa":
         sequences = extract_gfa(filename,outname,minlen)
     elif informat == "fasta":
-        sequences = extract_fasta()
+        sequences = extract_fasta(filename,outname,minlen)
     else:
         print("The selected format is invalid")
     remove_short_contigs(sequences,outname,minlen)

@@ -116,7 +116,6 @@ def main(args = sys.argv[1:]):
 
     fastaname  = os.path.join(outdir, f"{inname}.fasta")
     # Extract nodes from gfa file 
-    # TODO: add normal fasta functionality for plasmidCC
     print("[bold yellow] Extracting assembly graph nodes... [/bold yellow]",end="\r")
     sequence_map = extract_nodes.extract_nodes(args.input, outdir, inname, informat,args.length)
     print("[bold green] Graph node Extraction complete [/bold green]")
