@@ -12,30 +12,18 @@ from plasmidCC.version import version as VERSION
 # Directories
 # Current installed directory
 pkgdir = os.path.dirname(__file__)
-
-# Database names for embedded species
-speciesopts = ['General','Escherichia coli','Enterococcus faecium','Enterococcus faecalis','Salmonella enterica','Staphylococcus aureus','Acinetobacter baumannii','Klebsiella pneumoniae']
-dbnames = {'General':'general_plasmid_db',
-           'Escherichia coli':"chromosome_plasmid_db",
-           'Enterococcus faecium':"E_faecium_c_plasmid_db",
-           'Enterococcus faecalis':"E_faecalis_c_plasmid_db",
-           'Salmonella enterica':"S_enterica_plasmid_db",
-           'Staphylococcus aureus':"S_aureus_plasmid_db",
-           'Acinetobacter baumannii':'A_baumannii_plasmid_db',
-           'Klebsiella pneumoniae':'K_pneumoniae_plasmid_db'
-          }
-
 default_db_path = f"{pkgdir}/databases"
-
 
 class PriorityPrinting(argparse.Action):
     def __call__(self, parser, namespace, values, option_string=None):
         if option_string == "-h" or option_string == "--help":
             parser.print_help()
         elif option_string == "-v" or option_string == "--version":
-            print(f"plasmidCC version {VERSION}")    
+            print(f"plasmidCC version {VERSION}")
+        elif option_string == "--speciesopts":
+            for species in utils.speciesopts:
+                print(species)
         parser.exit()
-
 
 def main(args = sys.argv[1:]):
     """
@@ -46,32 +34,35 @@ def main(args = sys.argv[1:]):
 
     # argument group for general parameters
     inputgroup = parser.add_argument_group("General")
-    inputgroup.add_argument('-i','--input',type=utils.is_valid_file, required=True, help="input .fasta or .gfa file.")
-    inputgroup.add_argument('-p','--centrifuge_db_path',type=utils.is_valid_dir, default=default_db_path, help="Output name used in the gplas files")
-    inputgroup.add_argument('-o','--output',type=utils.is_valid_dir, default = ".")
+    inputgroup.add_argument('-i', '--input', type=utils.is_valid_file, required=True, help="input .fasta or .gfa file.")
+    inputgroup.add_argument('-o', '--output', type=utils.is_valid_dir, default = ".", help="Output directory")
+    inputgroup.add_argument('-n','--name',type=str, default="plasmidCC_run", help="Name prefix for output files")
     
     # User can either select embedded species or own supplied db
     databasegroup = inputgroup.add_mutually_exclusive_group(required=True)
-    databasegroup.add_argument('-s','--species',type=str, help="Select one of: [list] or General",choices=speciesopts)
-    databasegroup.add_argument('-d','--centrifuge_db_name',default='unnamed', help="Output name used in the gplas files")
+    databasegroup.add_argument('-s', '--species', type=utils.check_species, help="Select an embedded species database. Use --speciesopts for a list of all supported species")
+    databasegroup.add_argument('-d', '--centrifuge_db_name', default='unnamed', help="File name of custom centrifuge database")
+    inputgroup.add_argument('-p', '--centrifuge_db_path', type=utils.is_valid_dir, default=default_db_path, help="Directory path to custom centrifuge database")
     
     # Customizable parameters in argument group
     paramgroup = parser.add_argument_group("Parameters")
-    paramgroup.add_argument('-l','--length',type=int, default=1000, help="Select one of: [list] or General")
-    paramgroup.add_argument('-t','--threads',type=int, default=8, help="Output name used in the gplas files")
-    paramgroup.add_argument('-D','--download',action='store_true')
-    paramgroup.add_argument('-n','--name',type=str, default="plasmidCC_run")
-    paramgroup.add_argument('-g','--gplas', action='store_true')
-    paramgroup.add_argument('-f','--force', action='store_true')
+    paramgroup.add_argument('-l', '--length', type=int, default=1000, help="Minimum sequence length")
+    paramgroup.add_argument('-t','--threads',type=int, default=8, help="Number of alignment threads to launch")
     
+    othergroup = parser.add_argument_group("Other")
+    othergroup.add_argument('-D','--download',action='store_true', help="Download selected embedded database if not present in path")
+    othergroup.add_argument('-g','--gplas', action='store_true', help="Format output to be compatible with gplas")
+    #othergroup.add_argument('--silent', action='store_true', help="Suppress verbose print statements")
+
     infogroup = parser.add_argument_group("Info")
-    infogroup.add_argument('-h','--help',action='printing',nargs=0,help="Prints this message")
-    infogroup.add_argument('-v','--version',action='printing',nargs=0,help="Prints plasmidCC version")
+    infogroup.add_argument('--speciesopts', action='printing', nargs=0, help="Prints a list of all supported species for the -s flag")
+    infogroup.add_argument('-h', '--help', action='printing', nargs=0, help="Prints this message")
+    infogroup.add_argument('-v', '--version', action='printing', nargs=0, help="Prints plasmidCC version")
     args = parser.parse_args()
 
     # Checks if user supplied db or species name and if exists
     if args.species:
-        cent_db_name = dbnames[args.species]
+        cent_db_name = utils.dbnames[args.species]
     elif args.centrifuge_db_name:
         cent_db_name = args.centrifuge_db_name
         cent_db_name = utils.verify_user_db(cent_db_name)
