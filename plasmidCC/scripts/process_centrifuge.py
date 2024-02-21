@@ -56,7 +56,7 @@ def extract_gplas(wide_counts, sequence_map, outdir, inname):
     wide_counts.to_csv(output_file, sep="\t", index=False)
 
 
-def process(indir, inname, outdir, gplas=False):
+def process(indir, inname, outdir):
     """
     Process centrifuge output file.
     Raw centrifuge output is read, names are assigned to the taxa IDs

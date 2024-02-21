@@ -2,7 +2,7 @@ import os
 from Bio.SeqIO.FastaIO import SimpleFastaParser
 
 
-def extract_gfa(filename, outname, minlen):
+def extract_gfa(filename):
     '''
     Opens gfa file, checks for segments (S) and parses to fasta.
     Returns dictionary of sequence headers and their sequence
@@ -26,7 +26,7 @@ def extract_gfa(filename, outname, minlen):
 
 
 # TODO use the same terms in extract_fasta nad extract_gfa: header/sequence_id | seq/sequence
-def extract_fasta(filename, outname, minlen):
+def extract_fasta(filename):
     """
     creates dictionary with fasta headers and sequences
     """
@@ -57,9 +57,9 @@ def extract_nodes(filename, outdir, inname, informat, minlen):
     outname = os.path.join(outdir, f"{inname}.fasta")
     informat = informat.strip(".")
     if informat == "gfa":
-        sequences = extract_gfa(filename, outname, minlen)
+        sequences = extract_gfa(filename)
     elif informat == "fasta":
-        sequences = extract_fasta(filename, outname, minlen)
+        sequences = extract_fasta(filename)
     else:
         print("The selected format is invalid")
     remove_short_contigs(sequences, outname, minlen)
