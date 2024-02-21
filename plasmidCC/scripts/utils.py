@@ -1,6 +1,8 @@
 import argparse
 import os
 from rich import print
+
+
 def quit_tool(exitcode):
     if exitcode != 0:
         print("[bold red] This run of plasmidCC has ended unexpectedly [/bold red]")
@@ -9,13 +11,15 @@ def quit_tool(exitcode):
         print("[bold green] plasmidCC has succesfully completed running, thanks for using plasmidCC!")
         exit(0)
 
+
 def is_valid_dir(arg):
     if not os.path.isdir(arg):
         print(f"[bold red]'{arg}' is not an existing directory, and I'm afraid to create it [/bold red]")
         raise argparse.ArgumentTypeError()
-    return(arg)
+    return arg
 
-def is_valid_file(arg,extensions=['fasta','gfa']):
+
+def is_valid_file(arg, extensions=['fasta', 'gfa']):
     if not os.path.isfile(arg):
         print(f"[bold red]'{arg}' is not an existing file. Please make sure the file exists[/bold red]")
         raise argparse.ArgumentTypeError()
@@ -23,19 +27,21 @@ def is_valid_file(arg,extensions=['fasta','gfa']):
     if not file_extension[1:].lower() in extensions:
         print(f"[bold red]'{arg}' is not a file of type {' or '.join(extensions)}[/bold red]")
         raise argparse.ArgumentTypeError()
-    return(arg)
+    return arg
+
 
 def verify_user_db(dbname):
     filename = os.path.basename(dbname)
     basename, file_extension = os.path.splitext(filename)
     if file_extension == "":
-        return(basename)
+        return basename
     elif file_extension != ".cf":
         print(f"[bold red] The database file you provided ({filename}) is not of a valid format [/bold red]")
         quit_tool(-1)
     else:
         basename, _ = os.path.splitext(basename)
-        return(basename)
+        return basename
+
 
 # Database names for embedded species
 dbnames = {'General':'general_plasmid_db',
@@ -48,6 +54,8 @@ dbnames = {'General':'general_plasmid_db',
            'Klebsiella_pneumoniae':'K_pneumoniae_plasmid_db'}
 speciesopts = dbnames.keys()
 def check_species(arg):
-    if not arg in speciesopts:
-        raise argparse.ArgumentTypeError(f"'{arg}' is not a recognised species" + "\nUse plasmidCC with the --speciesopts flag for a list of all supported species")
+    if arg not in speciesopts:
+        print(f"[bold red]'{arg}' is not a recognised species[/bold red]")
+        print("[bold red]Use plasmidCC with the --speciesopts flag for a list of all supported species[/bold red]")
+        raise argparse.ArgumentTypeError()
     return arg
