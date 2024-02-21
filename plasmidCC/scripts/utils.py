@@ -5,16 +5,16 @@ from rich import print
 
 def quit_tool(exitcode):
     if exitcode != 0:
-        print("[bold red] This run of plasmidCC has ended unexpectedly [/bold red]")
+        print("[bold red]This run of plasmidCC has ended unexpectedly[/bold red]")
         exit(1)
     else:
-        print("[bold green] plasmidCC has succesfully completed running, thanks for using plasmidCC!")
+        print("[bold green]plasmidCC has succesfully completed running, thanks for using plasmidCC!")  # TODO is the [/bold end] needed for all prints?
         exit(0)
 
 
 def is_valid_dir(arg):
     if not os.path.isdir(arg):
-        print(f"[bold red]'{arg}' is not an existing directory, and I'm afraid to create it [/bold red]")
+        print(f"[bold red]'{arg}' is not an existing directory, and I'm afraid to create it[/bold red]")
         raise argparse.ArgumentTypeError()
     return arg
 
@@ -30,13 +30,13 @@ def is_valid_file(arg, extensions=['fasta', 'gfa']):
     return arg
 
 
-def verify_user_db(dbname):
+def verify_user_db(dbname):  # TODO aks why we accept extension == ""; shouldnt it always be .cf?
     filename = os.path.basename(dbname)
     basename, file_extension = os.path.splitext(filename)
     if file_extension == "":
         return basename
     elif file_extension != ".cf":
-        print(f"[bold red] The database file you provided ({filename}) is not of a valid format [/bold red]")
+        print(f"[bold red]The database file you provided ({filename}) is not of a valid format[/bold red]")
         quit_tool(-1)
     else:
         basename, _ = os.path.splitext(basename)

@@ -37,30 +37,29 @@ def extract_fasta(filename):
     return sequences
 
 
-def remove_short_contigs(sequences, outname, minlen):
+def remove_short_contigs(sequences, fastaname, minlen):
     """
     Takes dictionary with fasta headers and sequences. Filters for sequence length
     and writes to fasta output
     """
-    with open(outname, 'w') as fasta_file:
+    with open(fastaname, 'w') as fasta_file:
         for s in sequences.keys():
             if len(sequences[s]) > minlen:
                 fasta_file.write(f"{s}\n")
                 fasta_file.write(f"{sequences[s]}\n")
 
 
-def extract_nodes(filename, outdir, inname, informat, minlen):
+def extract_nodes(filename, fastaname, informat, minlen):
     """
     main function checks if the format is a legitimate sequence format.
     Calls the extraction functions and the writing/filtering function
     """
-    outname = os.path.join(outdir, f"{inname}.fasta")
     informat = informat.strip(".")
     if informat == "gfa":
         sequences = extract_gfa(filename)
     elif informat == "fasta":
         sequences = extract_fasta(filename)
     else:
-        print("The selected format is invalid")
-    remove_short_contigs(sequences, outname, minlen)
+        print("The selected format is invalid")  # TODO improve this message? does it work?
+    remove_short_contigs(sequences, fastaname, minlen)
     return sequences

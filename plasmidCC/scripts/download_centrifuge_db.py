@@ -15,10 +15,10 @@ database_urls = {
 }
 
 
-def download(cent_db_name, centrifuge_db_path):
-    print(f"Downloading the database {cent_db_name} into {centrifuge_db_path}")
+def download(cent_db_name, cent_db_dir):
+    print(f"Downloading the database {cent_db_name} into {cent_db_dir}")  # TODO make this rich and/or replace the dowload print before this in main
     database_url = database_urls[cent_db_name]
-    tarpath = os.path.join(centrifuge_db_path, f"{cent_db_name}.tar.gz")
+    tarpath = os.path.join(cent_db_dir, f"{cent_db_name}.tar.gz")
     http = urllib3.PoolManager()
 
     with http.request('GET', database_url, preload_content=False) as response:
@@ -30,6 +30,6 @@ def download(cent_db_name, centrifuge_db_path):
         else:
             print(f"Downloading failed with error code {response.status}")
     with tarfile.open(tarpath, 'r:gz') as tar:
-        tar.extractall(path=centrifuge_db_path)
+        tar.extractall(path=cent_db_dir)
     print("Extracted")
     os.remove(tarpath)

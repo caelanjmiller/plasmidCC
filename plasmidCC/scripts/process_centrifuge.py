@@ -14,7 +14,7 @@ def write_fasta(processed_df, sequence_map, outdir, inname):
     plasmids = processed_df[processed_df['final_classification'] == "plasmid"]['readID']
 
     if len(plasmids) == 0:
-        print("No plasmids were predicted in your sample, so no fasta file is written")
+        print("No plasmids were predicted in your sample, so no fasta file is written")  # TODO rich print this?
         return 1
     with open(output_file, 'w') as outfile:
         for x in plasmids:
