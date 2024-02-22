@@ -1,31 +1,33 @@
 import argparse
 import os
-from rich import print
+import sys
+from rich import print as rprint
 
 
 def quit_tool(exitcode):
     if exitcode != 0:
-        print("[bold red]This run of plasmidCC has ended unexpectedly[/bold red]")
-        exit(1)
+        rprint('\n', end='')
+        rprint("[bold red]This run of plasmidCC has ended unexpectedly. Pease check above for any error messages")
+        sys.exit(1)
     else:
-        print("[bold green]plasmidCC has succesfully completed running, thanks for using plasmidCC!")  # TODO is the [/bold end] needed for all prints?
-        exit(0)
+        rprint("[bold green]plasmidCC has succesfully completed running, thanks for using plasmidCC!")
+        sys.exit(0)
 
 
 def is_valid_dir(arg):
     if not os.path.isdir(arg):
-        print(f"[bold red]'{arg}' is not an existing directory, and I'm afraid to create it[/bold red]")
+        rprint(f"[bold red]'{arg}' is not an existing directory, and I'm afraid to create it")
         raise argparse.ArgumentTypeError()
     return arg
 
 
 def is_valid_file(arg, extensions=['fasta', 'gfa']):
     if not os.path.isfile(arg):
-        print(f"[bold red]'{arg}' is not an existing file. Please make sure the file exists[/bold red]")
+        rprint(f"[bold red]'{arg}' is not an existing file. Please make sure the file exists")
         raise argparse.ArgumentTypeError()
     _, file_extension = os.path.splitext(arg)
     if not file_extension[1:].lower() in extensions:
-        print(f"[bold red]'{arg}' is not a file of type {' or '.join(extensions)}[/bold red]")
+        rprint(f"[bold red]'{arg}' is not a file of type {' or '.join(extensions)}")
         raise argparse.ArgumentTypeError()
     return arg
 
@@ -36,7 +38,7 @@ def verify_user_db(dbname):  # TODO aks why we accept extension == ""; shouldnt 
     if file_extension == "":
         return basename
     elif file_extension != ".cf":
-        print(f"[bold red]The database file you provided ({filename}) is not of a valid format[/bold red]")
+        rprint(f"[bold red]The database file you provided ({filename}) is not of a valid format")
         quit_tool(-1)
     else:
         basename, _ = os.path.splitext(basename)
@@ -55,7 +57,7 @@ dbnames = {'General':'general_plasmid_db',
 speciesopts = dbnames.keys()
 def check_species(arg):
     if arg not in speciesopts:
-        print(f"[bold red]'{arg}' is not a recognised species[/bold red]")
-        print("[bold red]Use plasmidCC with the --speciesopts flag for a list of all supported species[/bold red]")
+        rprint(f"[bold red]'{arg}' is not a recognised species")
+        rprint("[bold red]Use plasmidCC with the --speciesopts flag for a list of all supported species")
         raise argparse.ArgumentTypeError()
     return arg

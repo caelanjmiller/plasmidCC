@@ -1,6 +1,7 @@
 import os
 import urllib3
 import tarfile
+from rich import print as rprint
 
 # Dictionary with dbs
 database_urls = {
@@ -16,7 +17,7 @@ database_urls = {
 
 
 def download(cent_db_name, cent_db_dir):
-    print(f"Downloading the database {cent_db_name} into {cent_db_dir}")  # TODO make this rich and/or replace the dowload print before this in main
+    rprint(f"[bold yellow]Downloading the database {cent_db_name} into {cent_db_dir}")  # TODO make this rich and/or replace the dowload print before this in main
     database_url = database_urls[cent_db_name]
     tarpath = os.path.join(cent_db_dir, f"{cent_db_name}.tar.gz")
     http = urllib3.PoolManager()
@@ -26,10 +27,10 @@ def download(cent_db_name, cent_db_dir):
             with open(tarpath, 'wb') as out_file:
                 for chunk in response.stream(8192):
                     out_file.write(chunk)
-            print("Finished downloading")
+            rprint("Finished downloading")
         else:
-            print(f"Downloading failed with error code {response.status}")
+            rprint(f"[bold red]Downloading failed with error code {response.status}")
     with tarfile.open(tarpath, 'r:gz') as tar:
         tar.extractall(path=cent_db_dir)
-    print("Extracted")
+    rprint("[bold green]Extracted")
     os.remove(tarpath)

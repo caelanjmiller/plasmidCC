@@ -1,10 +1,10 @@
 import os
 import pandas as pd
 import numpy as np
-#from Bio import SeqIO
+from rich import print as rprint
 
 
-def write_fasta(processed_df, sequence_map, outdir, inname):
+def write_fasta(processed_df, sequence_map, outdir, inname):  # TODO this function is never used, should it be used at the end of main? ask Jesse
     """
     Writes fasta file with only the plasmid predicted contigs.
     If none are available, sends message.
@@ -14,7 +14,7 @@ def write_fasta(processed_df, sequence_map, outdir, inname):
     plasmids = processed_df[processed_df['final_classification'] == "plasmid"]['readID']
 
     if len(plasmids) == 0:
-        print("No plasmids were predicted in your sample, so no fasta file is written")  # TODO rich print this?
+        rprint("[bold yellow]No plasmids were predicted in your sample, so no fasta file is written")
         return 1
     with open(output_file, 'w') as outfile:
         for x in plasmids:

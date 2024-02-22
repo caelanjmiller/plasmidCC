@@ -1,8 +1,9 @@
 import subprocess
 import shutil
 import os
-from rich import print
+from rich import print as rprint
 from utils import quit_tool
+
 
 def run(fastaname, outdir, cent_db_path, threads, inname):
     summary = os.path.join(outdir, f"{inname}_summary.txt")
@@ -12,8 +13,8 @@ def run(fastaname, outdir, cent_db_path, threads, inname):
         try:                                             # TODO find a way to suppress centrifuge print statements
             subprocess.run(cmd, shell=True, check=True)  # capture_output / stdout work for other subprocess.run() cases but not for centrifuge???? 
         except subprocess.CalledProcessError as e:
-            print("[bold red]Centrifuge has run into an error!")
+            rprint("[bold red]Centrifuge has run into an error!")
             quit_tool(e.returncode)
     else:
-        print("[bold red]Centrifuge is not installed, please verify your installation.")
+        rprint("[bold red]Centrifuge is not installed, please verify your installation.")
         quit_tool(-1)

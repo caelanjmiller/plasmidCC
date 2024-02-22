@@ -6,7 +6,7 @@ import plasmidCC.scripts.utils as utils
 import os
 import argparse
 import sys
-from rich import print
+from rich import print as rprint
 from plasmidCC.version import version as VERSION
 
 # Directories
@@ -40,7 +40,7 @@ def main(args=sys.argv[1:]):
     inputgroup = parser.add_argument_group("General")
     inputgroup.add_argument('-i', '--input', type=utils.is_valid_file, required=True, help="input .fasta or .gfa file.")
     inputgroup.add_argument('-o', '--output', type=utils.is_valid_dir, default=".", help="Output directory")
-    inputgroup.add_argument('-n', '--name', type=str, default="plasmidCC_run", help="Name prefix for output files")
+    inputgroup.add_argument('-n', '--name', type=str, help="Name prefix for output files")
 
     # User can either select embedded species or own supplied db
     databasegroup = inputgroup.add_mutually_exclusive_group(required=True)
@@ -79,15 +79,15 @@ def main(args=sys.argv[1:]):
 
     # Checks if the database exists and if the user wants to explicitly download it from our Zenodo
     if not os.path.isfile(f"{cent_db_dir}/{cent_db_name}.3.cf") and not args.download:
-        print(f"[bold red]Database '{cent_db_name}' is not found in path {cent_db_dir}[/bold red]")
-        print("[bold red]Please include the -D flag if you wish to download this database[/bold red]")
+        rprint(f"[bold red]Database '{cent_db_name}' is not found in path: {cent_db_dir}")
+        rprint("[bold yellow]Please include the -D flag if you wish to download this database")
         utils.quit_tool(-1)
     elif not os.path.isfile(f"{cent_db_dir}/{cent_db_name}.3.cf") and args.download and args.species:
-        print(f"[bold yellow]Database '{cent_db_name}' is not found in path {cent_db_dir}[/bold yellow]")
-        print("[bold yellow]We will be downloading this database now. This might take a while...[/bold yellow]")
+        rprint(f"[bold yellow]Database '{cent_db_name}' is not found in path: {cent_db_dir}")
+        rprint("[bold yellow]We will be downloading this database now. This might take a while...")
         download_centrifuge_db.download(cent_db_name, cent_db_dir)
     else:
-        print(f"[bold green]PlasmidCC will run using the database '{cent_db_name}' in path {cent_db_dir}[/bold green]")
+        rprint(f"[bold green]PlasmidCC will run using the database '{cent_db_name}' in path: {cent_db_dir}")
     # TODO add branch for custom database not found? big statement: if species-> do above, if custom_db-> do below # Add below?
     # or just reorder the elifs above?:
         # 1) notfound+D+species --> download it
@@ -100,45 +100,45 @@ def main(args=sys.argv[1:]):
     if args.name:
         inname = args.name
         _, informat = os.path.splitext(infilename)
-    else:  #TODO does this 'else' get triggered if args.name has a default value?
+    else:
         inname, informat = os.path.splitext(infilename)  # filename and extension
 
     outdir = os.path.abspath(os.path.join(f"{args.output}", f"{inname}"))
-    print(f"[bold green]Files will be stored in {outdir}[/bold green]")
+    rprint(f"[bold green]Files will be stored in path: {outdir}")
 
     if not os.path.isdir(outdir):
         os.makedirs(outdir)
         os.makedirs(f"{outdir}/logs")
     elif not os.path.isdir(f"{outdir}/logs"):
         os.makedirs(f"{outdir}/logs")
+    
+    if os.path.isfile(f"{outdir}/{inname}_centrifuge_results.txt"):
+        rprint(f"[bold yellow]Centrifuge output files are already present for '{inname}'")
+        rprint("[bold yellow]Previous output will be overwritten")
 
     fastaname = os.path.join(outdir, f"{inname}.fasta")
-    # TODO this print message is wrong if the input is fasta
-    # Extract nodes from gfa file
-    print("[bold yellow]Extracting assembly graph nodes...[/bold yellow]", end="\r")
-    sequence_map = extract_nodes.extract_nodes(args.input, fastaname, informat, args.length)
-    print("[bold green]Assembly graph node extraction complete[/bold green]")
-    # Run centrifuge
 
-    # If centrifuge isn't done, run it
-    if not os.path.isfile(f"{outdir}/{inname}_centrifuge_results.txt"):
-        print("[bold yellow]Running centrifuge...[/bold yellow]", end="\r")
-        run_centrifuge.run(fastaname, outdir, cent_db_path, args.threads, inname)
-        print("[bold green]Running centrifuge complete![/bold green]")
-    else:
-        print("[bold yellow]Centrifuge output files are already present. Are you sure all input is correct?[/bold yellow]")
-    # TODO the above else:print statement is only a warning? the workflow keeps going. Is this intended? add a quit_tool(-1)?
+    # Extract contigs from input file
+    rprint("[bold yellow]Extracting contigs from input file...", end="\r")
+    sequence_map = extract_nodes.extract_nodes(args.input, fastaname, informat, args.length)
+    rprint("[bold green]Extracting contigs from input file complete!")
+
+    # Run centrifuge
+    rprint("[bold yellow]Running centrifuge...", end="\r")
+    run_centrifuge.run(fastaname, outdir, cent_db_path, args.threads, inname)
+    rprint("[bold green]Running centrifuge complete!")
+
     # Transform centrifuge output
-    print("[bold yellow]Processing centrifuge data...[/bold yellow]", end="\r")
+    rprint("[bold yellow]Processing centrifuge data...", end="\r")
     wide_counts = process_centrifuge.process(outdir, inname, outdir)
-    print("[bold green]Centrifuge data is extracted![/bold green]")
+    rprint("[bold green]Processing centrifuge data complete!")
 
     # Gather results/ gplas parsing
     if args.gplas:
-        print("[bold yellow]gplas data is being extracted...[/bold yellow]", end="\r")
+        rprint("[bold yellow]Processing gplas data...", end="\r")
         process_centrifuge.extract_gplas(wide_counts, sequence_map, outdir, inname)
-        print("[bold green]gplas data is succesfully extracted![/bold green]")
-    # Write plasmid contigs
+        rprint("[bold green]Processing gplas data complete!")
+    # Write plasmid contigs  # TODO what is this comment refering to?
 
     utils.quit_tool(0)
 
