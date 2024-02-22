@@ -37,7 +37,7 @@ def extract_gplas(wide_counts, sequence_map, outdir, inname):
     output_file = os.path.join(outdir, f"{inname}_gplas.tsv")
     sequence_lengths = {key.lstrip(">"): len(value) for key, value in sequence_map.items()}
 
-    # Replace 'unclassified' with 'plasmid' in Final_classification  # TODO why do we replace this? because gplas only accepts chr/pla, buy why pla > chr?
+    # Replace 'unclassified' with 'plasmid' in Final_classification  # TODO ASK: why do we replace this? because gplas only accepts chr/pla, buy why pla > chr?
     wide_counts['final_classification'] = wide_counts['final_classification'].replace('unclassified', 'plasmid')
 
     # Replace predictions with capital letters
@@ -68,7 +68,7 @@ def process(indir, inname, outdir):
     output_path = os.path.join(outdir, f"{inname}_centrifuge_classified.txt")
     centrifuge_raw = pd.read_csv(input_path, sep="\t", header=0)
 
-    replace_dict = {2:'chromosome', 3:'plasmid', 0:'unclassified'}  # TODO change this to Chromosome and Plasmid to simplify gplas conversion?
+    replace_dict = {2:'chromosome', 3:'plasmid', 0:'unclassified'}
     centrifuge_raw['taxID'] = centrifuge_raw['taxID'].apply(lambda x: 0 if x > 3 else x)
     centrifuge_raw['taxID'] = centrifuge_raw['taxID'].replace(replace_dict)
 
@@ -87,7 +87,7 @@ def process(indir, inname, outdir):
     cf_count_wide['chromosome_fraction'] = cf_count_wide.apply(lambda row: 0.5 if row['unclassified'] != 0 else row['chromosome_fraction'], axis=1)
     cf_count_wide['plasmid_fraction'] = cf_count_wide.apply(lambda row: 0.5 if row['unclassified'] != 0 else row['plasmid_fraction'], axis=1)
 
-    cf_count_wide['final_classification'] = np.where(cf_count_wide['plasmid_fraction'] >= 0.7, 'plasmid',  # TODO this pred threshold is hardcoded, should it be?
+    cf_count_wide['final_classification'] = np.where(cf_count_wide['plasmid_fraction'] >= 0.7, 'plasmid',  # TODO ASK: this pred threshold is hardcoded, should it be?
                                                      np.where(cf_count_wide['plasmid_fraction'] < 0.3, 'chromosome', 'unclassified'))
     cf_count_wide.to_csv(output_path, sep="\t", index=False)
     return cf_count_wide
