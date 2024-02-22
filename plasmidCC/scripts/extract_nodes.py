@@ -1,4 +1,3 @@
-import os
 from Bio.SeqIO.FastaIO import SimpleFastaParser
 
 
@@ -10,30 +9,27 @@ def extract_gfa(filename):
     sequences = {}
     with open(filename, 'r') as gfa_file:
         for line in gfa_file:
-            info = line.strip().split()
+            info = line.strip().split('\t')
             if info[0] == "S":
-                if len(info) == 5:
-                    sequence_id = f">{info[0]}{info[1]}_{info[3]}_{info[4]}"
-                    sequence = info[2]
-                else:
-                    # sometimes the sequence field is empty (0 length). Replace by N. Will be removed
-                    sequence_id = f">{info[0]}{info[1]}_{info[2]}_{info[3]}"
-                    sequence = "N"
-
-                sequences[sequence_id] = sequence
-
+                if 'LN' in str(info[3]):  # Unicycler assembly
+                    header = f">{info[0]}{info[1]}_{info[3]}_{info[4]}"
+                elif 'KC' in str(info[3]):  # Spades assembly
+                    header = f">{info[0]}{info[1]}_{info[3]}"
+                else:  # Empty sequence field (0 length), or other error in gfa format
+                    continue  # Skip node and continue to the next
+                sequence = info[2]
+                sequences[header] = str(sequence)
     return sequences
 
 
-# TODO use the same terms in extract_fasta nad extract_gfa: header/sequence_id | seq/sequence
 def extract_fasta(filename):
     """
     creates dictionary with fasta headers and sequences
     """
     sequences = {}
     with open(filename, 'r') as fasta_file:
-        for header, seq in SimpleFastaParser(fasta_file):
-            sequences[f">{header}"] = str(seq)
+        for header, sequence in SimpleFastaParser(fasta_file):
+            sequences[f">{header}"] = str(sequence)
     return sequences
 
 
@@ -59,7 +55,5 @@ def extract_nodes(filename, fastaname, informat, minlen):
         sequences = extract_gfa(filename)
     elif informat == "fasta":
         sequences = extract_fasta(filename)
-    else:
-        print("The selected format is invalid")  # TODO improve this message? does it work?
     remove_short_contigs(sequences, fastaname, minlen)
     return sequences
