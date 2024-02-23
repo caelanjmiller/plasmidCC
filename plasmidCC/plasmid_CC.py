@@ -32,45 +32,43 @@ def main(args=sys.argv[1:]):
     Main function creates an argument parser for CLI running. It checks input files and runs the plasmidCC main functionalities.
     """
     parser = argparse.ArgumentParser(description='PlasmidCC: a centrifuge based plasmid prediction tool',
-                                     formatter_class=argparse.ArgumentDefaultsHelpFormatter,
+                                     #formatter_class=argparse.ArgumentDefaultsHelpFormatter,
                                      add_help=False)
     parser.register('action', 'printing', PriorityPrinting)
 
     # argument group for general parameters
     inputgroup = parser.add_argument_group("General")
-    inputgroup.add_argument('-i', '--input', type=utils.is_valid_file, required=True, help="input .fasta or .gfa file.")
-    inputgroup.add_argument('-o', '--output', type=utils.is_valid_dir, default=".", help="Output directory")
-    inputgroup.add_argument('-n', '--name', type=str, help="Name prefix for output files")
+    inputgroup.add_argument('-i', dest='input', type=utils.is_valid_file, required=True, help="input file (.fasta or .gfa)")
+    inputgroup.add_argument('-o', dest='output', type=utils.is_valid_dir, default=".", help="Output directory")
+    inputgroup.add_argument('-n', dest='name', type=str, help="Name prefix for output files")
 
     # User can either select embedded species or own supplied db
     databasegroup = inputgroup.add_mutually_exclusive_group(required=True)
-    databasegroup.add_argument('-s', '--species', type=utils.check_species, help="Select an embedded species database. Use --speciesopts for a list of all supported species")
-    #databasegroup.add_argument('-d', '--centrifuge_db_name', default='unnamed', help="File name of custom centrifuge database")
-    databasegroup.add_argument('-p', '--centrifuge_db_path', type=utils.verify_user_db, help="Path to custom centrifuge database (name without file extensions)")
+    databasegroup.add_argument('-s', dest='species', type=utils.check_species, help="Select an embedded species database. Use --speciesopts for a list of all supported species")
+    databasegroup.add_argument('-p', dest='custom_db_path', type=utils.verify_user_db, help="Path to a custom centrifuge database (name without file extensions)")
 
     # Customizable parameters in argument group
     paramgroup = parser.add_argument_group("Parameters")
-    paramgroup.add_argument('-l', '--length', type=int, default=1000, help="Minimum sequence length")
-    paramgroup.add_argument('-t', '--threads', type=int, default=8, help="Number of alignment threads to launch")
+    paramgroup.add_argument('-l', dest='length', type=int, default=1000, help="Minimum sequence length (default: 1000)")
+    paramgroup.add_argument('-t', dest='threads', type=int, default=8, help="Number of alignment threads to launch (default: 8)")
 
     othergroup = parser.add_argument_group("Other")
-    othergroup.add_argument('-D', '--download', action='store_true', help="Download selected embedded database if not present in path")
-    othergroup.add_argument('-g', '--gplas', action='store_true', help="Format output to be compatible with gplas")
-    #othergroup.add_argument('--silent', action='store_true', help="Suppress verbose print statements")
+    othergroup.add_argument('-D', dest='download', action='store_true', help="Download embedded database if not yet present in path")
+    othergroup.add_argument('-g', dest='gplas', action='store_true', help="Format output to be compatible with gplas")
 
     infogroup = parser.add_argument_group("Info")
     infogroup.add_argument('--speciesopts', action='printing', nargs=0, help="Prints a list of all supported species for the -s flag")
-    infogroup.add_argument('-h', '--help', action='printing', nargs=0, help="Prints this message")
     infogroup.add_argument('-v', '--version', action='printing', nargs=0, help="Prints plasmidCC version")
+    infogroup.add_argument('-h', '--help', action='printing', nargs=0, help="Prints this message")
     args = parser.parse_args()
 
     # Establish absolute path to database
     if args.species:
         cent_db_name = utils.dbnames[args.species]
         cent_db_dir = os.path.abspath(default_db_dir)
-    elif args.centrifuge_db_path:
-        cent_db_name = os.path.basename(args.centrifuge_db_path)
-        cent_db_dir = os.path.abspath(os.path.dirname(args.centrifuge_db_path))
+    elif args.custom_db_path:
+        cent_db_name = os.path.basename(args.custom_db_path)
+        cent_db_dir = os.path.abspath(os.path.dirname(args.custom_db_path))
 
     cent_db_path = os.path.abspath(os.path.join(cent_db_dir, cent_db_name))
 
