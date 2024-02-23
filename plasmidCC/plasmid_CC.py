@@ -1,12 +1,12 @@
-import plasmidCC.scripts.extract_nodes as extract_nodes
+import os
+import sys
+import argparse
+from rich import print as rprint
+import plasmidCC.scripts.utils as utils
 import plasmidCC.scripts.download_centrifuge_db as download_centrifuge_db
+import plasmidCC.scripts.extract_nodes as extract_nodes
 import plasmidCC.scripts.run_centrifuge as run_centrifuge
 import plasmidCC.scripts.process_centrifuge as process_centrifuge
-import plasmidCC.scripts.utils as utils
-import os
-import argparse
-import sys
-from rich import print as rprint
 from plasmidCC.version import version as VERSION
 
 # Directories
@@ -17,11 +17,11 @@ default_db_dir = f"{pkgdir}/databases"
 
 class PriorityPrinting(argparse.Action):
     def __call__(self, parser, namespace, values, option_string=None):
-        if option_string == "-h" or option_string == "--help":
+        if option_string == '-h' or option_string == '--help':
             parser.print_help()
-        elif option_string == "-v" or option_string == "--version":
+        elif option_string == '-v' or option_string == '--version':
             print(f"plasmidCC version {VERSION}")
-        elif option_string == "--speciesopts":
+        elif option_string == '--speciesopts':
             for species in utils.speciesopts:
                 print(species)
         parser.exit()
@@ -31,13 +31,13 @@ def main(args=sys.argv[1:]):
     """
     Main function creates an argument parser for CLI running. It checks input files and runs the plasmidCC main functionalities.
     """
-    parser = argparse.ArgumentParser(description='PlasmidCC: a centrifuge based plasmid prediction tool',
-                                     #formatter_class=argparse.ArgumentDefaultsHelpFormatter,
+    parser = argparse.ArgumentParser(description="PlasmidCC: a centrifuge based plasmid prediction tool",
+                                     #formatter_class=argparse.ArgumentDefaultsHelpFormatter,  # TODO ask preference for defaults
                                      add_help=False)
     parser.register('action', 'printing', PriorityPrinting)
 
     # argument group for general parameters
-    inputgroup = parser.add_argument_group("General")
+    inputgroup = parser.add_argument_group('General')
     inputgroup.add_argument('-i', dest='input', type=utils.is_valid_file, required=True, help="input file (.fasta or .gfa)")
     inputgroup.add_argument('-o', dest='output', type=utils.is_valid_dir, default=".", help="Output directory")
     inputgroup.add_argument('-n', dest='name', type=str, help="Name prefix for output files")
@@ -48,15 +48,15 @@ def main(args=sys.argv[1:]):
     databasegroup.add_argument('-p', dest='custom_db_path', type=utils.verify_user_db, help="Path to a custom centrifuge database (name without file extensions)")
 
     # Customizable parameters in argument group
-    paramgroup = parser.add_argument_group("Parameters")
+    paramgroup = parser.add_argument_group('Parameters')
     paramgroup.add_argument('-l', dest='length', type=int, default=1000, help="Minimum sequence length (default: 1000)")
     paramgroup.add_argument('-t', dest='threads', type=int, default=8, help="Number of alignment threads to launch (default: 8)")
 
-    othergroup = parser.add_argument_group("Other")
+    othergroup = parser.add_argument_group('Other')
     othergroup.add_argument('-D', dest='download', action='store_true', help="Download embedded database if not yet present in path")
     othergroup.add_argument('-g', dest='gplas', action='store_true', help="Format output to be compatible with gplas")
 
-    infogroup = parser.add_argument_group("Info")
+    infogroup = parser.add_argument_group('Info')
     infogroup.add_argument('--speciesopts', action='printing', nargs=0, help="Prints a list of all supported species for the -s flag")
     infogroup.add_argument('-v', '--version', action='printing', nargs=0, help="Prints plasmidCC version")
     infogroup.add_argument('-h', '--help', action='printing', nargs=0, help="Prints this message")
@@ -95,6 +95,7 @@ def main(args=sys.argv[1:]):
 
     outdir = os.path.abspath(os.path.join(f"{args.output}", f"{inname}"))
     rprint(f"[bold green]Files will be stored in '{outdir}'")
+    fastaname = os.path.join(outdir, f"{inname}_filtered.fasta")
 
     if not os.path.isdir(outdir):
         os.makedirs(outdir)
@@ -106,26 +107,24 @@ def main(args=sys.argv[1:]):
         rprint(f"[bold yellow]Centrifuge output is already present for '{inname}'")
         rprint("[bold yellow]!!! Previous output will be overwritten !!!")
 
-    fastaname = os.path.join(outdir, f"{inname}.fasta")
-
     # Extract contigs from input file
-    rprint("[bold yellow]Extracting contigs from input file...", end="\r")
+    rprint("[bold yellow]Extracting contigs from input file...", end='\r')
     sequence_map = extract_nodes.extract_nodes(args.input, fastaname, informat, args.length)
     rprint("[bold green]Finished extracting contigs from input file")
 
     # Run centrifuge
-    rprint("[bold yellow]Running centrifuge...", end="\r")
+    rprint("[bold yellow]Running centrifuge...", end='\r')
     run_centrifuge.run(fastaname, outdir, cent_db_path, args.threads, inname)
     rprint("[bold green]Finished running centrifuge")
 
     # Transform centrifuge output
-    rprint("[bold yellow]Processing centrifuge data...", end="\r")
+    rprint("[bold yellow]Processing centrifuge data...", end='\r')
     wide_counts = process_centrifuge.process(outdir, inname, outdir)
     rprint("[bold green]Finished processing centrifuge data")
 
     # Gather results/ gplas parsing
     if args.gplas:
-        rprint("[bold yellow]Processing gplas data...", end="\r")
+        rprint("[bold yellow]Processing gplas data...", end='\r')
         process_centrifuge.extract_gplas(wide_counts, sequence_map, outdir, inname)
         rprint("[bold green]Finished processing gplas data")
     
@@ -139,6 +138,5 @@ def main(args=sys.argv[1:]):
 
     utils.quit_tool(0)
 
-
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()

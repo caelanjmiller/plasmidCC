@@ -1,6 +1,6 @@
-import argparse
 import os
 import sys
+import argparse
 from rich import print as rprint
 
 
@@ -16,7 +16,7 @@ def quit_tool(exitcode):
 
 def is_valid_dir(arg):
     if not os.path.isdir(arg):
-        rprint(f"[bold red]'{arg}' is not an existing directory, and I'm afraid to create it")
+        rprint(f"[bold red]'{arg}' is not an existing directory, and I am afraid to create it")
         raise argparse.ArgumentTypeError()
     return arg
 
@@ -50,14 +50,14 @@ def verify_user_db(arg):
 
 
 # Database names for embedded species
-dbnames = {'General':'general_plasmid_db',
-           'Escherichia_coli':'chromosome_plasmid_db',
-           'Enterococcus_faecium':'E_faecium_c_plasmid_db',
-           'Enterococcus_faecalis':'E_faecalis_c_plasmid_db',
-           'Salmonella_enterica':'S_enterica_plasmid_db',
-           'Staphylococcus_aureus':'S_aureus_plasmid_db',
-           'Acinetobacter_baumannii':'A_baumannii_plasmid_db',
-           'Klebsiella_pneumoniae':'K_pneumoniae_plasmid_db'}
+dbnames = {"General":"general_plasmid_db",
+           "Escherichia_coli":"chromosome_plasmid_db",
+           "Enterococcus_faecium":"E_faecium_c_plasmid_db",
+           "Enterococcus_faecalis":"E_faecalis_c_plasmid_db",
+           "Salmonella_enterica":"S_enterica_plasmid_db",
+           "Staphylococcus_aureus":"S_aureus_plasmid_db",
+           "Acinetobacter_baumannii":"A_baumannii_plasmid_db",
+           "Klebsiella_pneumoniae":"K_pneumoniae_plasmid_db"}
 speciesopts = dbnames.keys()
 def check_species(arg):
     if arg not in speciesopts:

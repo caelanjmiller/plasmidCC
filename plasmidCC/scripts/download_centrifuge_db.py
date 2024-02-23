@@ -4,7 +4,7 @@ import tarfile
 from rich import print as rprint
 from utils import quit_tool
 
-# Dictionary with dbs
+# Dictionary with databases
 database_urls = {
     "chromosome_plasmid_db":"https://zenodo.org/record/1311641/files/chromosome_plasmid_db.tar.gz",
     "E_faecium_c_plasmid_db":"https://zenodo.org/records/10472051/files/E_faecium_centrifuge_db.tar.gz",
