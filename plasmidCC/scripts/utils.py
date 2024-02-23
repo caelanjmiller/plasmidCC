@@ -32,17 +32,21 @@ def is_valid_file(arg, extensions=['fasta', 'gfa']):
     return arg
 
 
-def verify_user_db(dbname):  # TODO aks why we accept extension == ""; shouldnt it always be .cf?
-    filename = os.path.basename(dbname)
+def verify_user_db(arg):
+    filename = os.path.basename(arg)
     basename, file_extension = os.path.splitext(filename)
-    if file_extension == "":
-        return basename
-    elif file_extension != ".cf":
-        rprint(f"[bold red]The database file you provided ({filename}) is not of a valid format")
-        quit_tool(-1)
+    if file_extension != '':
+        all_extensions = '.'.join(filename.split(os.extsep)[1:])
+        rprint(f"[bold red]Input name '{filename}' contains a file extension")
+        rprint(f"[bold red]Please remove any file extensions from your input name ('.{all_extensions}')")
+        raise argparse.ArgumentTypeError()
+    elif not os.path.isfile(f"{arg}.3.cf"):
+        dirname = os.path.dirname(arg)
+        rprint(f"[bold red]Database '{basename}.3.cf' does not exist in '{dirname}'")
+        rprint("[bold red]Please make sure everything is spelled correctly")
+        raise argparse.ArgumentTypeError()
     else:
-        basename, _ = os.path.splitext(basename)
-        return basename
+        return arg
 
 
 # Database names for embedded species

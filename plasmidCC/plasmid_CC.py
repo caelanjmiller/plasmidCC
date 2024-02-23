@@ -46,8 +46,7 @@ def main(args=sys.argv[1:]):
     databasegroup = inputgroup.add_mutually_exclusive_group(required=True)
     databasegroup.add_argument('-s', '--species', type=utils.check_species, help="Select an embedded species database. Use --speciesopts for a list of all supported species")
     #databasegroup.add_argument('-d', '--centrifuge_db_name', default='unnamed', help="File name of custom centrifuge database")
-    
-    databasegroup.add_argument('-p', '--centrifuge_db_path', type=str, help="File path to custom centrifuge database")
+    databasegroup.add_argument('-p', '--centrifuge_db_path', type=utils.verify_user_db, help="Path to custom centrifuge database (name without file extensions)")
 
     # Customizable parameters in argument group
     paramgroup = parser.add_argument_group("Parameters")
@@ -69,30 +68,23 @@ def main(args=sys.argv[1:]):
     if args.species:
         cent_db_name = utils.dbnames[args.species]
         cent_db_dir = os.path.abspath(default_db_dir)
-
     elif args.centrifuge_db_path:
-        cent_db_name = utils.verify_user_db(args.centrifuge_db_path)
+        cent_db_name = os.path.basename(args.centrifuge_db_path)
         cent_db_dir = os.path.abspath(os.path.dirname(args.centrifuge_db_path))
 
     cent_db_path = os.path.abspath(os.path.join(cent_db_dir, cent_db_name))
-    #is_valid_file(cent_db_path,['.3.cf'])
 
-    # Checks if the database exists and if the user wants to explicitly download it from our Zenodo
-    if not os.path.isfile(f"{cent_db_dir}/{cent_db_name}.3.cf") and not args.download:
-        rprint(f"[bold red]Database '{cent_db_name}' is not found in path: {cent_db_dir}")
-        rprint("[bold yellow]Please include the -D flag if you wish to download this database")
-        utils.quit_tool(-1)
-    elif not os.path.isfile(f"{cent_db_dir}/{cent_db_name}.3.cf") and args.download and args.species:
-        rprint(f"[bold yellow]Database '{cent_db_name}' is not found in path: {cent_db_dir}")
-        rprint("[bold yellow]We will be downloading this database now. This might take a while...")
-        download_centrifuge_db.download(cent_db_name, cent_db_dir)
-    else:
-        rprint(f"[bold green]PlasmidCC will run using the database '{cent_db_name}' in path: {cent_db_dir}")
-    # TODO add branch for custom database not found? big statement: if species-> do above, if custom_db-> do below # Add below?
-    # or just reorder the elifs above?:
-        # 1) notfound+D+species --> download it
-        # 2) notfound --> error: not found, please download it
-        # 3) all is good? run it
+    # Checks if embedded database already exists or if the user wants to explicitly download it from our Zenodo
+    if args.species and not os.path.isfile(f"{cent_db_dir}/{cent_db_name}.3.cf"):
+        rprint(f"[bold yellow]Database '{cent_db_name}' is not downloaded yet")
+        if not args.download:
+            rprint("[bold yellow]Please include the -D flag if you wish to download this database")
+            utils.quit_tool(-1)
+        else:
+            rprint("[bold yellow]We will be downloading this database now")
+            download_centrifuge_db.download(cent_db_name, cent_db_dir)
+
+    rprint(f"[bold green]PlasmidCC will run using the database '{cent_db_name}' in '{cent_db_dir}'")
 
     infilename = os.path.basename(args.input)  # filename with extension
 
@@ -104,40 +96,40 @@ def main(args=sys.argv[1:]):
         inname, informat = os.path.splitext(infilename)  # filename and extension
 
     outdir = os.path.abspath(os.path.join(f"{args.output}", f"{inname}"))
-    rprint(f"[bold green]Files will be stored in path: {outdir}")
+    rprint(f"[bold green]Files will be stored in '{outdir}'")
 
     if not os.path.isdir(outdir):
         os.makedirs(outdir)
-        os.makedirs(f"{outdir}/logs")
+        os.makedirs(f"{outdir}/logs")  # TODO when is /logs ever used??
     elif not os.path.isdir(f"{outdir}/logs"):
         os.makedirs(f"{outdir}/logs")
     
     if os.path.isfile(f"{outdir}/{inname}_centrifuge_results.txt"):
-        rprint(f"[bold yellow]Centrifuge output files are already present for '{inname}'")
-        rprint("[bold yellow]Previous output will be overwritten")
+        rprint(f"[bold yellow]Centrifuge output is already present for '{inname}'")
+        rprint("[bold yellow]!!! Previous output will be overwritten !!!")
 
     fastaname = os.path.join(outdir, f"{inname}.fasta")
 
     # Extract contigs from input file
     rprint("[bold yellow]Extracting contigs from input file...", end="\r")
     sequence_map = extract_nodes.extract_nodes(args.input, fastaname, informat, args.length)
-    rprint("[bold green]Extracting contigs from input file complete!")
+    rprint("[bold green]Finished extracting contigs from input file")
 
     # Run centrifuge
     rprint("[bold yellow]Running centrifuge...", end="\r")
     run_centrifuge.run(fastaname, outdir, cent_db_path, args.threads, inname)
-    rprint("[bold green]Running centrifuge complete!")
+    rprint("[bold green]Finished running centrifuge")
 
     # Transform centrifuge output
     rprint("[bold yellow]Processing centrifuge data...", end="\r")
     wide_counts = process_centrifuge.process(outdir, inname, outdir)
-    rprint("[bold green]Processing centrifuge data complete!")
+    rprint("[bold green]Finished processing centrifuge data")
 
     # Gather results/ gplas parsing
     if args.gplas:
         rprint("[bold yellow]Processing gplas data...", end="\r")
         process_centrifuge.extract_gplas(wide_counts, sequence_map, outdir, inname)
-        rprint("[bold green]Processing gplas data complete!")
+        rprint("[bold green]Finished processing gplas data")
     # Write plasmid contigs  # TODO what is this comment refering to?
 
     utils.quit_tool(0)
