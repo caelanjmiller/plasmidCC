@@ -31,9 +31,7 @@ def main(args=sys.argv[1:]):
     """
     Main function creates an argument parser for CLI running. It checks input files and runs the plasmidCC main functionalities.
     """
-    parser = argparse.ArgumentParser(description="PlasmidCC: a centrifuge based plasmid prediction tool",
-                                     #formatter_class=argparse.ArgumentDefaultsHelpFormatter,  # TODO ask preference for defaults
-                                     add_help=False)
+    parser = argparse.ArgumentParser(description="PlasmidCC: a centrifuge based plasmid prediction tool", add_help=False)
     parser.register('action', 'printing', PriorityPrinting)
 
     # argument group for general parameters
@@ -49,8 +47,8 @@ def main(args=sys.argv[1:]):
 
     # Customizable parameters in argument group
     paramgroup = parser.add_argument_group('Parameters')
-    paramgroup.add_argument('-l', dest='length', type=int, default=1000, help="Minimum sequence length (default: 1000)")
-    paramgroup.add_argument('-t', dest='threads', type=int, default=8, help="Number of alignment threads to launch (default: 8)")
+    paramgroup.add_argument('-l', dest='length', type=int, default=1000, help="Minimum sequence length filter (default: %(default)s)")
+    paramgroup.add_argument('-t', dest='threads', type=int, default=8, help="Number of alignment threads to launch (default: %(default)s)")
 
     othergroup = parser.add_argument_group('Other')
     othergroup.add_argument('-D', dest='download', action='store_true', help="Download embedded database if not yet present in path")
