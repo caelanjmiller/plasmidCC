@@ -1,7 +1,6 @@
 import os
 import pandas as pd
 import numpy as np
-from rich import print as rprint
 
 
 def write_fasta(processed_df, sequence_map, outdir, inname):  # TODO this function is never used, should it be used at the end of main? ask Jesse
@@ -14,12 +13,12 @@ def write_fasta(processed_df, sequence_map, outdir, inname):  # TODO this functi
     plasmids = processed_df[processed_df['final_classification'] == "plasmid"]['readID']
 
     if len(plasmids) == 0:
-        rprint("[bold yellow]No plasmids were predicted in your sample, so no fasta file is written")
-        return 1
-    with open(output_file, 'w') as outfile:
-        for x in plasmids:
-            outfile.write(f">{x}\n{sequence_names[x]}\n")
-    return 0
+        return False
+    else:
+        with open(output_file, 'w') as outfile:
+            for header in plasmids:
+                outfile.write(f">{header}\n{sequence_names[header]}\n")
+    return True
 
 
 def remove_spaces(seq_id):

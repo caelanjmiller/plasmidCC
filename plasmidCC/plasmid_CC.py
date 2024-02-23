@@ -128,7 +128,14 @@ def main(args=sys.argv[1:]):
         rprint("[bold yellow]Processing gplas data...", end="\r")
         process_centrifuge.extract_gplas(wide_counts, sequence_map, outdir, inname)
         rprint("[bold green]Finished processing gplas data")
-    # Write plasmid contigs  # TODO what is this comment refering to?
+    
+    # Write plasmid contigs
+    rprint("[bold yellow]Writing plasmid sequences to fasta...", end='\r')
+    plasmids = process_centrifuge.write_fasta(wide_counts, sequence_map, outdir, inname)
+    if plasmids:
+        rprint("[bold green]Finished writing plasmid sequences to fasta")
+    else:
+        rprint("[bold yellow]No plasmids were predicted in your sample")
 
     utils.quit_tool(0)
 
