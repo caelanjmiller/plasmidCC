@@ -25,7 +25,7 @@ def download(cent_db_name, cent_db_dir):
 
     with http.request('GET', database_url, preload_content=False) as response:
         if response.status == 200:
-            rprint(f"[bold yellow]Downloading database '{cent_db_name}' into '{cent_db_dir}'")
+            rprint(f"[bold yellow]Downloading database [bold white]'{cent_db_name}' [bold yellow]into [bold white]'{cent_db_dir}'")
             rprint(f"[bold yellow]This might take a while... (download size: {round(int(response.headers['content-length'])/float(1<<20), 2)} MB)")
             with open(tarpath, 'wb') as out_file:
                 for chunk in response.stream(8192):

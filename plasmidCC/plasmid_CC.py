@@ -72,7 +72,7 @@ def main(args=sys.argv[1:]):
 
     # Checks if embedded database already exists or if the user wants to explicitly download it from our Zenodo
     if args.species and not os.path.isfile(f"{cent_db_dir}/{cent_db_name}.3.cf"):
-        rprint(f"[bold yellow]Database '{cent_db_name}' is not downloaded yet")
+        rprint(f"[bold yellow]Database [bold white]'{cent_db_name}' [bold yellow]is not downloaded yet")
         if not args.download:
             rprint("[bold yellow]Please include the -D flag if you wish to download this database")
             utils.quit_tool(-1)
@@ -80,7 +80,7 @@ def main(args=sys.argv[1:]):
             rprint("[bold yellow]We will be downloading this database now")
             download_centrifuge_db.download(cent_db_name, cent_db_dir)
 
-    rprint(f"[bold green]PlasmidCC will run using the database '{cent_db_name}' in '{cent_db_dir}'")
+    rprint(f"[bold green]PlasmidCC will run using the database [bold white]'{cent_db_name}' [bold green]in [bold white]'{cent_db_dir}'")
 
     infilename = os.path.basename(args.input)  # filename with extension
 
@@ -92,12 +92,12 @@ def main(args=sys.argv[1:]):
         inname, informat = os.path.splitext(infilename)  # filename and extension
 
     outdir = os.path.abspath(os.path.join(f"{args.output}", f"{inname}"))
-    rprint(f"[bold green]Files will be stored in '{outdir}'")
+    rprint(f"[bold green]Output will be saved in [bold white]'{outdir}'")
     fastaname = os.path.join(outdir, f"{inname}_filtered.fasta")
 
     if not os.path.isdir(outdir):
         os.makedirs(outdir)
-        os.makedirs(f"{outdir}/logs")  # TODO when is /logs ever used??
+        os.makedirs(f"{outdir}/logs")
     elif not os.path.isdir(f"{outdir}/logs"):
         os.makedirs(f"{outdir}/logs")
     
