@@ -38,7 +38,7 @@ def main(args=sys.argv[1:]):
     inputgroup = parser.add_argument_group('General')
     inputgroup.add_argument('-i', dest='input', type=utils.is_valid_file, required=True, help="input file (.fasta or .gfa)")
     inputgroup.add_argument('-o', dest='output', type=utils.is_valid_dir, default=".", help="Output directory")
-    inputgroup.add_argument('-n', dest='name', type=str, help="Name prefix for output files")
+    inputgroup.add_argument('-n', dest='name', type=str, help="Name prefix for output files (default: input file name)")
 
     # User can either select embedded species or own supplied db
     databasegroup = inputgroup.add_mutually_exclusive_group(required=True)
@@ -54,7 +54,7 @@ def main(args=sys.argv[1:]):
 
     # Utility options
     othergroup = parser.add_argument_group('Other')
-    othergroup.add_argument('-D', '--download', action='store_true', help="Download embedded database if not yet present in path")
+    othergroup.add_argument('-D', '--download', action='store_true', help="Download embedded database if not yet downloaded")
     othergroup.add_argument('-g', '--gplas', action='store_true', help="Format output to be compatible with gplas (all unclassified contigs will be labeled as plasmid)")
     othergroup.add_argument('-f', '--force', action='store_true', help="Overwrite existing output if the same name is used")
     othergroup.add_argument('-k', '--keep', action='store_true', help="Keep intermediary files")
