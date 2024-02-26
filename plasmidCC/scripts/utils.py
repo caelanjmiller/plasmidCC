@@ -78,7 +78,7 @@ def delete_empty_dir(dir_path):
             os.rmdir(dir_path)
 
 
-def cleanup_intermediary_files(outdir, inname, gplas=True):
+def cleanup_intermediary_files(outdir, inname, gplas):
     if gplas:
         delete_file(os.path.join(outdir, f"{inname}_centrifuge_classified.txt"))
     delete_file(os.path.join(outdir, f"{inname}_summary.txt"))
@@ -88,8 +88,7 @@ def cleanup_intermediary_files(outdir, inname, gplas=True):
     delete_empty_dir(os.path.join(outdir, "logs"))
 
 
-def cleanup_all_files(outdir, inname):
+def cleanup_all_files(outdir, inname, gplas=True):
     cleanup_intermediary_files(outdir, inname)
     delete_file(os.path.join(outdir, f"{inname}_gplas.tsv"))
     delete_file(os.path.join(outdir, f"{inname}_plasmids.fasta"))
-
