@@ -52,11 +52,14 @@ def main(args=sys.argv[1:]):
     paramgroup.add_argument('-P', dest='plasmid_cutoff', type=float, default=0.7, help="Threshold of plasmid fraction to predict contig as plasmid (default: %(default)s)")
     paramgroup.add_argument('-C', dest='chromosome_cutoff', type=float, default=0.3, help="Threshold of plasmid fraction to predict contig as chromosome (default: %(default)s)")
 
+    # Utility options
     othergroup = parser.add_argument_group('Other')
     othergroup.add_argument('-D', '--download', action='store_true', help="Download embedded database if not yet present in path")
-    othergroup.add_argument('-g', '--gplas', action='store_true', help="Format output to be compatible with gplas")
+    othergroup.add_argument('-g', '--gplas', action='store_true', help="Format output to be compatible with gplas (all unclassified contigs will be labeled as plasmid)")
     othergroup.add_argument('-f', '--force', action='store_true', help="Overwrite existing output if the same name is used")
+    othergroup.add_argument('-k', '--keep', action='store_true', help="Keep intermediary files")
 
+    # plasmidCC version and usage info
     infogroup = parser.add_argument_group('Info')
     infogroup.add_argument('--speciesopts', action='printing', nargs=0, help="Prints a list of all supported species for the -s flag")
     infogroup.add_argument('-v', '--version', action='printing', nargs=0, help="Prints plasmidCC version")
@@ -97,22 +100,24 @@ def main(args=sys.argv[1:]):
     outdir = os.path.abspath(os.path.join(f"{args.output}", f"{inname}"))
     rprint(f"[bold green]Output will be saved in [bold white]'{outdir}'")
     fastaname = os.path.join(outdir, f"{inname}_filtered.fasta")
+    
+    # Check if plasmidCC output already exists
+    if os.path.isfile(f"{outdir}/{inname}_centrifuge_classified.txt") or os.path.isfile(f"{outdir}/{inname}_gplas.tsv"):
+        rprint(f"[bold yellow]plasmidCC output is already present for '{inname}'")
+        if args.force:
+            rprint("[bold yellow]!!! Previous output will be overwritten !!!")
+            utils.cleanup_all_files(outdir, inname)
+        else:
+            rprint("[bold yellow]Please check if all your input arguments are correct")
+            rprint("[bold yellow]Use the -f/--force flag to ignore this warning and overwrite existing output")
+            utils.quit_tool(-1)
 
+    # Make output/logs directory
     if not os.path.isdir(outdir):
         os.makedirs(outdir)
         os.makedirs(f"{outdir}/logs")
     elif not os.path.isdir(f"{outdir}/logs"):
         os.makedirs(f"{outdir}/logs")
-    
-    # Check if centrifuge output already exists
-    if os.path.isfile(f"{outdir}/{inname}_centrifuge_results.txt"):
-        rprint(f"[bold yellow]Centrifuge output is already present for '{inname}'")
-        if args.force:
-            rprint("[bold yellow]!!! Previous output will be overwritten !!!")
-        else:
-            rprint("[bold yellow]Please check if all your input arguments are correct")
-            rprint("[bold yellow]Use the -f/--force flag to ignore this warning and overwrite existing output")
-            utils.quit_tool(-1)
 
     # Extract contigs from input file
     rprint("[bold yellow]Extracting contigs from input file...", end='\r')
@@ -142,6 +147,12 @@ def main(args=sys.argv[1:]):
         rprint("[bold green]Finished writing plasmid sequences to fasta")
     else:
         rprint("[bold yellow]No plasmids were predicted in your sample")
+    
+    # If the -k flag was not selected, delete intermediary files
+    if not args.keep:
+        rprint("[bold yellow]Intermediary files will be deleted")
+        rprint("[bold yellow]Use the -k/--keep flag to keep these files")
+        utils.cleanup_intermediary_files(outdir, inname, args.gplas)
 
     utils.quit_tool(0)
 

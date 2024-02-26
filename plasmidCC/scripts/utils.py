@@ -65,3 +65,31 @@ def check_species(arg):
         rprint("[bold red]Use plasmidCC with the --speciesopts flag for a list of all supported species")
         raise argparse.ArgumentTypeError()
     return arg
+
+
+def delete_file(file_path):
+    if os.path.exists(file_path):
+        os.remove(file_path)
+
+
+def delete_empty_dir(dir_path):
+    if os.path.exists(dir_path):
+        if not any(os.listdir(dir_path)):
+            os.rmdir(dir_path)
+
+
+def cleanup_intermediary_files(outdir, inname, gplas=True):
+    if gplas:
+        delete_file(os.path.join(outdir, f"{inname}_centrifuge_classified.txt"))
+    delete_file(os.path.join(outdir, f"{inname}_summary.txt"))
+    delete_file(os.path.join(outdir, f"{inname}_filtered.fasta"))
+    delete_file(os.path.join(outdir, f"{inname}_centrifuge_results.txt"))
+    delete_file(os.path.join(outdir, "logs", "centrifuge_log.txt"))
+    delete_empty_dir(os.path.join(outdir, "logs"))
+
+
+def cleanup_all_files(outdir, inname):
+    cleanup_intermediary_files(outdir, inname)
+    delete_file(os.path.join(outdir, f"{inname}_gplas.tsv"))
+    delete_file(os.path.join(outdir, f"{inname}_plasmids.fasta"))
+
