@@ -36,7 +36,7 @@ def extract_gplas(wide_counts, sequence_map, outdir, inname):
     output_file = os.path.join(outdir, f"{inname}_gplas.tsv")
     sequence_lengths = {key.lstrip('>'): len(value) for key, value in sequence_map.items()}
 
-    # Replace 'unclassified' with 'plasmid' in Final_classification  # TODO ASK: why do we replace this? because gplas only accepts chr/pla, buy why pla > chr?
+    # Replace 'unclassified' with 'plasmid' in Final_classification
     wide_counts['final_classification'] = wide_counts['final_classification'].replace('unclassified', 'plasmid')
 
     # Replace predictions with capital letters
@@ -55,7 +55,7 @@ def extract_gplas(wide_counts, sequence_map, outdir, inname):
     wide_counts.to_csv(output_file, sep='\t', index=False)
 
 
-def process(indir, inname, outdir):
+def process(indir, inname, outdir, plasmid_cutoff, chromosome_cutoff):
     """
     Process centrifuge output file.
     Raw centrifuge output is read, names are assigned to the taxa IDs
@@ -86,7 +86,7 @@ def process(indir, inname, outdir):
     cf_count_wide['chromosome_fraction'] = cf_count_wide.apply(lambda row: 0.5 if row['unclassified'] != 0 else row['chromosome_fraction'], axis=1)
     cf_count_wide['plasmid_fraction'] = cf_count_wide.apply(lambda row: 0.5 if row['unclassified'] != 0 else row['plasmid_fraction'], axis=1)
 
-    cf_count_wide['final_classification'] = np.where(cf_count_wide['plasmid_fraction'] >= 0.7, 'plasmid',  # TODO ASK: this pred threshold is hardcoded, should it be?
-                                                     np.where(cf_count_wide['plasmid_fraction'] < 0.3, 'chromosome', 'unclassified'))
+    cf_count_wide['final_classification'] = np.where(cf_count_wide['plasmid_fraction'] >= plasmid_cutoff, 'plasmid',
+                                                     np.where(cf_count_wide['plasmid_fraction'] < chromosome_cutoff, 'chromosome', 'unclassified'))
     cf_count_wide.to_csv(output_path, sep='\t', index=False)
     return cf_count_wide

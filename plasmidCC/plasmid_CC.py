@@ -49,6 +49,8 @@ def main(args=sys.argv[1:]):
     paramgroup = parser.add_argument_group('Parameters')
     paramgroup.add_argument('-l', dest='length', type=int, default=1000, help="Minimum sequence length filter (default: %(default)s)")
     paramgroup.add_argument('-t', dest='threads', type=int, default=8, help="Number of alignment threads to launch (default: %(default)s)")
+    paramgroup.add_argument('-P', dest='plasmid_cutoff', type=float, default=0.7, help="Threshold of plasmid fraction to predict contig as plasmid (default: %(default)s)")
+    paramgroup.add_argument('-C', dest='chromosome_cutoff', type=float, default=0.3, help="Threshold of plasmid fraction to predict contig as chromosome (default: %(default)s)")
 
     othergroup = parser.add_argument_group('Other')
     othergroup.add_argument('-D', dest='download', action='store_true', help="Download embedded database if not yet present in path")
@@ -117,7 +119,7 @@ def main(args=sys.argv[1:]):
 
     # Transform centrifuge output
     rprint("[bold yellow]Processing centrifuge data...", end='\r')
-    wide_counts = process_centrifuge.process(outdir, inname, outdir)
+    wide_counts = process_centrifuge.process(outdir, inname, outdir, args.plasmid_cutoff, args.chromosome_cutoff)
     rprint("[bold green]Finished processing centrifuge data")
 
     # Gather results/ gplas parsing
