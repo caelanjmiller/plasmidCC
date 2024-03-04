@@ -89,6 +89,6 @@ def cleanup_intermediary_files(outdir, inname, gplas):
 
 
 def cleanup_all_files(outdir, inname, gplas=True):
-    cleanup_intermediary_files(outdir, inname)
+    cleanup_intermediary_files(outdir, inname, gplas)
     delete_file(os.path.join(outdir, f"{inname}_gplas.tsv"))
     delete_file(os.path.join(outdir, f"{inname}_plasmids.fasta"))

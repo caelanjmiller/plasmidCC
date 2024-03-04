@@ -126,7 +126,7 @@ def main(args=sys.argv[1:]):
 
     # Run centrifuge
     rprint("[bold yellow]Running centrifuge...", end='\r')
-    run_centrifuge.run(fastaname, outdir, cent_db_path, args.threads, inname)
+    run_centrifuge.run(fastaname, outdir, cent_db_path, args.threads, inname, pkgdir)
     rprint("[bold green]Finished running centrifuge")
 
     # Transform centrifuge output
