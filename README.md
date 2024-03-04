@@ -6,42 +6,18 @@ PlasmidCC predicts the origin of contigs (plasmid or chromosome).
 
 PlasmidCC is a generalization of [PlasmidEC](https://gitlab.com/mmb-umcu/plasmidEC), which uses multiple classification tools to classify plasmids in _E. coli_ isolates.
 ## Table of contents
-* [Quick start guide](#quickstart)
 * [Requirements](#requirements)
 * [Supported tools](#supported-tools)
 * [Installation](#installation)
 * [Usage](#usage)
-    * [Input](#input)
-    * [Quick usage](#quick-usage)
-    * [Compatibility with gplas](#compatibility-with-gplas)
-    * [Other species](#other-species)
-    * [All options](#all-options)   
+  * [Input](#input)
+  * [Quick usage](#quick-usage)
+  * [Compatibility with gplas](#compatibility-with-gplas)
+  * [Other species](#other-species)
+  * [All options](#all-options)   
 * [Output files](#output-files)
 * [Acknowledgements](#acknowledgements)
 * [Developer notes](#developer-notes)
-
-## Quick start guide
-
-A quick explanation and starting guide for plasmidCC:
-PlasmidCC requires a .gfa file as input (.fasta files are not implemented yet, but most of the code is there). 
-The tool will extract the sequences from the gfa file and will use snakemake and conda to run centrifuge on this fasta file.
-
-To install the tool, run ``` pip install . ``` in the plasmidCC directory, where setup.py is located.
-
-To test the tool run
-```
-plasmidCC -h
-```
-
-To run the test example for _E. coli_, run the following command:
-
-```
-plasmidCC -i testdata/E_coli_test.gfa -o test -n testEcoli -s "Escherichia coli" -D
-```
-This will take the test gfa file in `testdata/`, run plasmidCC using the "Escherichia coli" database. This database is not yet downloaded, so we include `-D` to tell the tool that we want to download the database and put it in the default datbase directory `./databases/`. We give the run the name `testEcoli`
-
-
-
 
 ## Requirements
 A conda installation is required to run plasmidCC
@@ -51,32 +27,40 @@ A conda installation is required to run plasmidCC
 
 ## Installation
 
+
 Create a conda environment for plasmidCC
 ```
-conda create --name plasmidCC -c bioconda --yes python=3.10 mamba
+conda create --name plasmidCC -c conda-forge -c bioconda centrifuge-core=1.0.4.1 pip
 conda activate plasmidCC
 ```
 
-Clone plasmidCC from gitlab:
+Install dependencies (This step is only required for the test PyPI server. On the official PyPI server dependencies will be handled automatically)
 ```
-git clone https://gitlab.com/mmb-umcu/plasmidCC.git
-```
-Move to the new directory:
-```
-cd plasmidCC
+pip install biopython==1.83 numpy==1.26.4 pandas==2.2.0 rich==13.7.0 urllib3==2.2.0
 ```
 
-install plasmidCC:
+Install plasmidCC:
 ```
-pip install .
+pip install -i https://test.pypi.org/simple/ plasmidCC
+```
+
+Verify installation
+```
+plasmidCC --help
+```
+
+Get test data from gplas repository
+```
+git clone https://gitlab.com/mmb-umcu/gplas2.git
+cd gplas2
 ```
 
 Run plasmidCC:
 ```
-plasmidCC -i testdata/E_coli_test.gfa -o test -n testEcoli -s "Escherichia coli" -D -n testEcoli
+plasmidCC -i test/test_ecoli.gfa -o test -n testEcoli -s "Escherichia_coli" -D
 ```
 
-This will use the test gfa file as input (-i), put in in the 'test' output directory (-o) under the subdirectory named testEcoli (-n), it will look for the E coli database (-s) in the current directory and when not found, it will download it (-D). 
+This will use the test gfa file as input (-i), put in in the 'test' output directory (-o) under the subdirectory named testEcoli (-n), it will look for the embedded E. coli database (-s) and when not found, it will download it (-D). 
 
 ## Usage
 
