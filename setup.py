@@ -17,14 +17,8 @@ setup(
     packages=find_packages(),
     install_requires=requirements,
     include_package_data=True,
-    #package_data={'': ['plasmidCC/*']},
+    package_data={'': ['plasmidCC/centrifuge/*']},
     entry_points={
-        'console_scripts': [
-            'plasmidCC = plasmidCC.plasmid_CC:main',
-            #'start = gplas.__main__:start',
-            #'dostart = gplas:start'
-            ],
+        'console_scripts': ["plasmidCC = plasmidCC.plasmid_CC:main"]
     }
-
 )
-
