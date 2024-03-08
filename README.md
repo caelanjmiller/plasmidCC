@@ -192,4 +192,4 @@ Raw centrifuge classification output that is used by plasmidCC to produce the 'c
 Centrifuge report file summarizing details per classification group.
 
 #### filtered.fasta
-Input sequences (**-i** flag) filtered for minimum read length (**-l** flag). This file is used when running centrifuge.
+Input sequences (**-i** flag) filtered for minimum sequence length (**-l** flag). This file is used when running centrifuge.
