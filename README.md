@@ -131,7 +131,7 @@ Info:
 ## Output Files
 
 **plasmids.fasta**
-Sequences of all contigs predicted to originate from plasmids in FASTA format.
+- Sequences of all contigs predicted to originate from plasmids in FASTA format.
 ```
 grep '>' testEcoli/testEcoli_plasmids.fasta
 ```
@@ -148,7 +148,7 @@ grep '>' testEcoli/testEcoli_plasmids.fasta
 ```
 
 **centrifuge_classified.txt**
-Table containing the predictions made by centrifuge, the total nr. of matches, and the final classification for each contig.
+- Table containing the predictions made by centrifuge, the total nr. of matches, and the final classification for each contig.
 ```
 head -n 5 testEcoli/testEcoli_centrifuge_classified.txt
 ```
@@ -186,10 +186,10 @@ head -n 10 testEcoli/testEcoli_gplas.tab
 By default, intermediary files will get deleted. Use the **-k** flag to keep intermediary files
 
 **centrifuge_results.txt**
-Raw centrifuge classification output that is used by plasmidCC to produce the 'centrifuge_classified.txt' output.
+- Raw centrifuge classification output that is used by plasmidCC to produce the 'centrifuge_classified.txt' output.
 
 **summary.txt**
-Centrifuge report file summarizing details per classification group.
+- Centrifuge report file summarizing details per classification group.
 
 **filtered.fasta**
-Input sequences (**-i** flag) filtered for minimum read length (**-l** flag). This file is used when running centrifuge.
+- Input sequences (**-i** flag) filtered for minimum read length (**-l** flag). This file is used when running centrifuge.
