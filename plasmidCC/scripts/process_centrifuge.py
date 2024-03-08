@@ -33,7 +33,7 @@ def extract_gplas(wide_counts, sequence_map, outdir, inname):
     Create gplas output
     """
     wide_counts = wide_counts.copy()
-    output_file = os.path.join(outdir, f"{inname}_gplas.tsv")
+    output_file = os.path.join(outdir, f"{inname}_gplas.tab")
     sequence_lengths = {key.lstrip('>'): len(value) for key, value in sequence_map.items()}
 
     # Replace 'unclassified' with 'plasmid' in Final_classification

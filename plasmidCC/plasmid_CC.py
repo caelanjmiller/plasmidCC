@@ -102,7 +102,7 @@ def main(args=sys.argv[1:]):
     fastaname = os.path.join(outdir, f"{inname}_filtered.fasta")
     
     # Check if plasmidCC output already exists
-    if os.path.isfile(f"{outdir}/{inname}_centrifuge_classified.txt") or os.path.isfile(f"{outdir}/{inname}_gplas.tsv"):
+    if os.path.isfile(f"{outdir}/{inname}_centrifuge_classified.txt") or os.path.isfile(f"{outdir}/{inname}_gplas.tab"):
         rprint(f"[bold yellow]plasmidCC output is already present for '{inname}'")
         if args.force:
             rprint("[bold yellow]!!! Previous output will be overwritten !!!")
