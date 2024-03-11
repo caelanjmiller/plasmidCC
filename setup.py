@@ -14,7 +14,7 @@ setup(
         "setuptools_scm",
         "setuptools_scm_git_archive",
     ],
-    use_scm_version={"write_to":"plasmidCC/version.py"},
+    use_scm_version={"version_file":"plasmidCC/version.py"},
     #version="1.1.9",
     description="A centrifuge based plasmid prediction tool",
     long_description=README,
