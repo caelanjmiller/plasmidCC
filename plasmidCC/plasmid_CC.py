@@ -55,8 +55,8 @@ def main(args=sys.argv[1:]):
     # Utility options
     othergroup = parser.add_argument_group('Other')
     othergroup.add_argument('-D', '--download', action='store_true', help="Download embedded database if not yet downloaded")
-    othergroup.add_argument('-g', '--gplas', action='store_true', help="Format output to be compatible with gplas (all unclassified contigs will be labeled as plasmid)")
-    othergroup.add_argument('-f', '--force', action='store_true', help="Overwrite existing output if the same name is used")
+    othergroup.add_argument('-g', '--gplas', action='store_true', help="Write an extra output file that is compatible for use with gplas")
+    othergroup.add_argument('-f', '--force', action='store_true', help="Overwrite existing output if the same name is already used")
     othergroup.add_argument('-k', '--keep', action='store_true', help="Keep intermediary files")
 
     # plasmidCC version and usage info
@@ -102,10 +102,10 @@ def main(args=sys.argv[1:]):
     fastaname = os.path.join(outdir, f"{inname}_filtered.fasta")
     
     # Check if plasmidCC output already exists
-    if os.path.isfile(f"{outdir}/{inname}_centrifuge_classified.txt") or os.path.isfile(f"{outdir}/{inname}_gplas.tab"):
+    if os.path.isfile(f"{outdir}/{inname}_centrifuge_classified.txt"):
         rprint(f"[bold yellow]plasmidCC output is already present for '{inname}'")
         if args.force:
-            rprint("[bold yellow]!!! Previous output will be overwritten !!!")
+            rprint("[bold yellow]! Previous output will be overwritten !")
             utils.cleanup_all_files(outdir, inname)
         else:
             rprint("[bold yellow]Please check if all your input arguments are correct")
@@ -113,11 +113,8 @@ def main(args=sys.argv[1:]):
             utils.quit_tool(-1)
 
     # Make output/logs directory
-    if not os.path.isdir(outdir):
-        os.makedirs(outdir)
-        os.makedirs(f"{outdir}/logs")
-    elif not os.path.isdir(f"{outdir}/logs"):
-        os.makedirs(f"{outdir}/logs")
+    os.makedirs(outdir, exist_ok=True)
+    os.makedirs(f"{outdir}/logs", exist_ok=True)
 
     # Extract contigs from input file
     rprint("[bold yellow]Extracting contigs from input file...", end='\r')
@@ -152,7 +149,7 @@ def main(args=sys.argv[1:]):
     if not args.keep:
         rprint("[bold yellow]Intermediary files will be deleted")
         rprint("[bold yellow]Use the -k/--keep flag to keep these files")
-        utils.cleanup_intermediary_files(outdir, inname, args.gplas)
+        utils.cleanup_intermediary_files(outdir, inname)
 
     utils.quit_tool(0)
 
