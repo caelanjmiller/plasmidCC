@@ -1,3 +1,4 @@
+
 # PlasmidCC
 
 PlasmidCC is a Centrifuge based plasmid classification tool.
@@ -19,15 +20,16 @@ PlasmidCC is a generalization of [PlasmidEC](https://gitlab.com/mmb-umcu/plasmid
 
 ## Installation
 An installation of [Centrifuge](https://ccb.jhu.edu/software/centrifuge) is required to run plasmidCC
+
 We recommend using a conda environment with the [centrifuge-core](https://bioconda.github.io/recipes/centrifuge-core/README.html) package installed:
 ```
 conda create --name plasmidCC -c conda-forge -c bioconda centrifuge-core=1.0.4.1 pip
 conda activate plasmidCC
 ``` 
 
-Install plasmidCC:
+Install plasmidCC using pip:
 ```
-pip install -i https://test.pypi.org/simple/ plasmidCC
+pip install plasmidCC
 ```
 
 Verify installation:
