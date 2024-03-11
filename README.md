@@ -19,18 +19,18 @@ PlasmidCC is a generalization of [PlasmidEC](https://gitlab.com/mmb-umcu/plasmid
 
 ## Installation
 An installation of [Centrifuge](https://ccb.jhu.edu/software/centrifuge) is required to run plasmidCC
-We recommend using a conda environment with the [centrifuge-core](https://bioconda.github.io/recipes/centrifuge-core/README.html) package installed
+We recommend using a conda environment with the [centrifuge-core](https://bioconda.github.io/recipes/centrifuge-core/README.html) package installed:
 ```
 conda create --name plasmidCC -c conda-forge -c bioconda centrifuge-core=1.0.4.1 pip
 conda activate plasmidCC
 ``` 
 
-Install plasmidCC
+Install plasmidCC:
 ```
 pip install -i https://test.pypi.org/simple/ plasmidCC
 ```
 
-Verify installation
+Verify installation:
 ```
 plasmidCC --help
 ```
@@ -172,4 +172,4 @@ Raw centrifuge classification output that is used by plasmidCC to produce the 'c
 Centrifuge report file summarizing details per classification group.
 
 #### filtered.fasta
-Input sequences (**-i** flag) filtered for minimum sequence length (**-l** flag). This file is used when running centrifuge.
+Input sequences (**-i**) filtered for minimum sequence length (**-l**). This file is used when running centrifuge.
