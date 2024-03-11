@@ -5,7 +5,7 @@ from rich import print as rprint
 from utils import quit_tool
 
 
-def run(fastaname, outdir, cent_db_path, threads, inname):
+def run(fastaname, outdir, cent_db_path, threads, inname, pkgdir):
     summary = os.path.join(outdir, f"{inname}_summary.txt")
     results = os.path.join(outdir, f"{inname}_centrifuge_results.txt")
     logs = os.path.join(outdir, "logs", "centrifuge_log.txt")
