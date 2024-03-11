@@ -1,92 +1,195 @@
-# plasmidECQ
+# PlasmidCC
 
+PlasmidCC is a Centrifuge based plasmid classification tool.
 
+PlasmidCC predicts the origin of contigs (plasmid or chromosome).
 
-## Getting started
+PlasmidCC is a generalization of [PlasmidEC](https://gitlab.com/mmb-umcu/plasmidEC), which uses multiple classification tools to classify plasmids in _E. coli_ isolates.
+## Table of contents
+* [Installation](#installation)
+* [Usage](#usage)
+  * [Input](#input)
+  * [Quick usage](#quick-usage)
+  * [Other species](#other-species)
+  * [All options](#all-options)   
+* [Output files](#output-files)
+  * [Compatibility with gplas](#compatibility-with-gplas)
+  * [Intermediary files](#intermediary-files)
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
-
-```
-cd existing_repo
-git remote add origin https://gitlab.com/mmb-umcu/plasmidecq.git
-git branch -M main
-git push -uf origin main
-```
-
-## Integrate with your tools
-
-- [ ] [Set up project integrations](https://gitlab.com/mmb-umcu/plasmidecq/-/settings/integrations)
-
-## Collaborate with your team
-
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
-
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing(SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thank you to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
 
 ## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+An installation of [Centrifuge](https://ccb.jhu.edu/software/centrifuge) is required to run plasmidCC
+We recommend using a conda environment with the [centrifuge-core](https://bioconda.github.io/recipes/centrifuge-core/README.html) package installed
+```
+conda create --name plasmidCC -c conda-forge -c bioconda centrifuge-core=1.0.4.1 pip
+conda activate plasmidCC
+``` 
+
+Install dependencies (This step is only required for the test PyPI server. On the official PyPI server dependencies will be handled automatically)
+```
+pip install biopython==1.83 numpy==1.26.4 pandas==2.2.0 rich==13.7.0 urllib3==2.2.0
+```
+
+Install plasmidCC
+```
+pip install -i https://test.pypi.org/simple/ plasmidCC
+```
+
+Verify installation
+```
+plasmidCC --help
+```
+
+Get test data from gplas repository
+```
+git clone https://gitlab.com/mmb-umcu/gplas2.git
+cd gplas2
+```
+
+Run plasmidCC:
+```
+plasmidCC -i test/test_ecoli.gfa -o test -n testEcoli -s "Escherichia_coli" -D
+```
+
+This will use the test gfa file as input (-i), put in in the 'test' output directory (-o) under the subdirectory named testEcoli (-n), it will look for the embedded E. coli database (-s) and when not found, it will download it (-D). 
 
 ## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+### Input
+As input, plasmidCC takes assembled contigs in **.fasta** format **or** an assembly graph in **.gfa** format. Such files can be obtained with [Unicycler](https://github.com/rrwick/Unicycler) or [SPAdes genome assembler](https://github.com/ablab/spades).
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+### Quick usage
+Out of the box, plasmidCC can be used to predict plasmid contigs of certain embedded species. Use the **-\-speciesopts** flag to see a list of supported species:
+```
+plasmidCC --speciesopts
+```
+```
+General
+Escherichia_coli
+Enterococcus_faecium
+Enterococcus_faecalis
+Salmonella_enterica
+Staphylococcus_aureus
+Acinetobacter_baumannii
+Klebsiella_pneumoniae
+```
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+You can specify which species database to use with the **-s** flag. For example:
+```
+plasmidCC -i testdata/K_pneumoniae_test.fasta -s Klebsiella_pneumoniae
+```
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+### Other species
+It is possible to use plasmidCC for other species. However, a custom Centrifuge database will have to be constructed for the desired species. Instructions on how to do this can be found [here](https://ccb.jhu.edu/software/centrifuge/manual.shtml#custom-database).
+Once constructed, the location and name of your custom database can be supplied to plasmidCC by using the **-p** flag:
+```
+plasmidCC -i testdata/P_aeruginosa_test.fasta -p databases/my_custom_db
+```
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+### All options
+```
+$ plasmidCC --help
+usage: plasmidCC -i INPUT [-o OUTPUT] [-n NAME]
+                 (-s SPECIES | -p CUSTOM_DB_PATH) [-l LENGTH] [-t THREADS]
+                 [-P PLASMID_CUTOFF] [-C CHROMOSOME_CUTOFF] [-D] [-g] [-f]
+                 [-k] [--speciesopts] [-v] [-h]
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+PlasmidCC: a centrifuge based plasmid prediction tool
 
-## License
-For open source projects, say how it is licensed.
+General:
+  -i INPUT              input file (.fasta or .gfa)
+  -o OUTPUT             Output directory
+  -n NAME               Name prefix for output files (default: input file
+                        name)
+  -s SPECIES            Select an embedded species database. Use
+                        --speciesopts for a list of all supported species
+  -p CUSTOM_DB_PATH     Path to a custom centrifuge database (name without
+                        file extensions)
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+Parameters:
+  -l LENGTH             Minimum sequence length filter (default: 1000)
+  -t THREADS            Number of alignment threads to launch (default: 8)
+  -P PLASMID_CUTOFF     Threshold of plasmid fraction to predict contig as
+                        plasmid (default: 0.7)
+  -C CHROMOSOME_CUTOFF  Threshold of plasmid fraction to predict contig as
+                        chromosome (default: 0.3)
+
+Other:
+  -D, --download        Download embedded database if not yet downloaded
+  -g, --gplas           Format output to be compatible with gplas (all
+                        unclassified contigs will be labeled as plasmid)
+  -f, --force           Overwrite existing output if the same name is used
+  -k, --keep            Keep intermediary files
+
+Info:
+  --speciesopts         Prints a list of all supported species for the -s
+                        flag
+  -v, --version         Prints plasmidCC version
+  -h, --help            Prints this message
+```
+
+## Output Files
+
+#### plasmids.fasta
+Sequences of all contigs predicted to originate from plasmids in FASTA format.
+```
+grep '>' testEcoli/testEcoli_plasmids.fasta
+```
+```
+>S20_LN:i:91233_dp:f:0.5815421095375989
+>S32_LN:i:42460_dp:f:0.6016122804021161
+>S44_LN:i:21171_dp:f:0.5924640018897323
+>S47_LN:i:17888_dp:f:0.5893320957724726
+>S50_LN:i:11225_dp:f:0.6758514700227541
+>S56_LN:i:6837_dp:f:0.5759570101860518
+>S59_LN:i:5519_dp:f:0.5544497698217399
+>S67_LN:i:2826_dp:f:0.6746421335091037
+>S76_LN:i:1486_dp:f:1.3509551203209675
+```
+
+#### centrifuge_classified.txt
+Table containing the predictions made by centrifuge, the total nr. of matches, and the final classification for each contig.
+```
+head -n 5 testEcoli/testEcoli_centrifuge_classified.txt
+```
+| readID | chromosome | plasmid | unclassified | total_matches | chromosome_fraction | plasmid_fraction | final_classification |
+| ------ | ---------- | ------- | ------------ | ------------- | ------------------- | ---------------- | -------------------- | 
+| S80_LN:i:1427_dp:f:0.9617101819819399 | 2.0 | 0.0 | 0 | 2.0 | 1.0 | 0.0 | chromosome |
+| S81_LN:i:1343_dp:f:4.494970368199747 | 117.0 | 40.0 | 0 | 157.0 | 0.75 | 0.25 | chromosome |
+| S82_LN:i:1253_dp:f:1.182459332915489 | 1.0 | 0.0 | 0 | 1.0 | 1.0 | 0.0 | chromosome |
+| S83_LN:i:1242_dp:f:0.9224653122847608 | 1.0 | 0.0 | 0 | 1.0 | 1.0 | 0.0 | chromosome |
+| S84_LN:i:1063_dp:f:3.2697611578099566 | 118.0 | 33.0 | 0 | 151.0 |  0.78 | 0.22 | chromosome |
+
+### Compatibility with gplas
+[gplas](https://gitlab.com/mmb-umcu/gplas) is a tool that accurately bins predicted plasmid contigs into individual plasmids.
+
+By using the **-g** flag, plasmidCC provides an extra output file that can be directly used as input for gplas. See an example below:
+```
+plasmidCC -i testdata/testEcoli.gfa -s Escherichia_coli -g
+```
+```
+head -n 10 testEcoli/testEcoli_gplas.tab
+```
+| Prob_Chromosome | Prob_Plasmid | Prediction | Contig_name | Contig_length |
+| --------------- | ------------ | ---------- | ----------- | ------------- |
+| 1.0 | 0.0 | Chromosome | S10_LN:i:198295_dp:f:0.8919341045340952 | 198295 |
+| 1.0 | 0.0 | Chromosome | S11_LN:i:173581_dp:f:0.8682632509656248 | 173581 |
+| 1.0 | 0.0 | Chromosome | S12_LN:i:169985_dp:f:1.0893451820087325 | 169985 |
+| 1.0 | 0.0 | Chromosome | S13_LN:i:169238_dp:f:1.1143772255735436 | 169238 |
+| 1.0 | 0.0 | Chromosome | S14_LN:i:135734_dp:f:0.8900147755192753 | 135734 |
+| 1.0 | 0.0 | Chromosome | S15_LN:i:114916_dp:f:0.8135597349289454 | 114916 |
+| 1.0 | 0.0 | Chromosome | S16_LN:i:112152_dp:f:0.9565731810452665 | 112152 |
+| 1.0 | 0.0 | Chromosome | S17_LN:i:107357_dp:f:1.0935311833495955 | 107357 |
+| 1.0 | 0.0 | Chromosome | S18_LN:i:105440_dp:f:0.9191174721979478 | 105440 |
+
+### Intermediary files
+By default, intermediary files will get deleted. Use the **-k** flag to keep intermediary files
+
+#### centrifuge_results.txt
+Raw centrifuge classification output that is used by plasmidCC to produce the 'centrifuge_classified.txt' output.
+
+#### summary.txt
+Centrifuge report file summarizing details per classification group.
+
+#### filtered.fasta
+Input sequences (**-i** flag) filtered for minimum sequence length (**-l** flag). This file is used when running centrifuge.
