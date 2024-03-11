@@ -8,7 +8,7 @@ import plasmidCC.scripts.extract_nodes as extract_nodes
 import plasmidCC.scripts.run_centrifuge as run_centrifuge
 import plasmidCC.scripts.process_centrifuge as process_centrifuge
 from plasmidCC.version import version as VERSION
-#VERSION = "1.1.9"
+#VERSION = "1.0.0"
 # Directories
 # Current installed directory
 pkgdir = os.path.dirname(__file__)

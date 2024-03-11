@@ -25,11 +25,6 @@ conda create --name plasmidCC -c conda-forge -c bioconda centrifuge-core=1.0.4.1
 conda activate plasmidCC
 ``` 
 
-Install dependencies (This step is only required for the test PyPI server. On the official PyPI server dependencies will be handled automatically)
-```
-pip install biopython==1.83 numpy==1.26.4 pandas==2.2.0 rich==13.7.0 urllib3==2.2.0
-```
-
 Install plasmidCC
 ```
 pip install -i https://test.pypi.org/simple/ plasmidCC
@@ -40,20 +35,12 @@ Verify installation
 plasmidCC --help
 ```
 
-Get test data from gplas repository
-```
-git clone https://gitlab.com/mmb-umcu/gplas2.git
-cd gplas2
-```
-
-Run plasmidCC:
-```
-plasmidCC -i test/test_ecoli.gfa -o test -n testEcoli -s "Escherichia_coli" -D
-```
-
-This will use the test gfa file as input (-i), put in in the 'test' output directory (-o) under the subdirectory named testEcoli (-n), it will look for the embedded E. coli database (-s) and when not found, it will download it (-D). 
-
 ## Usage
+### Test run example
+```
+plasmidCC -i test/test_ecoli.gfa -o test -n testEcoli -s Escherichia_coli -D
+```
+This will use the 'test_ecoli.gfa' file as input (**-i**), and store output in the 'test' directory (**-o**) under a new subdirectory named 'testEcoli' (**-n**). plasmidCC will look for the embedded database of E. coli (**-s**) and when not found, it will try to download this database (**-D**). 
 
 ### Input
 As input, plasmidCC takes assembled contigs in **.fasta** format **or** an assembly graph in **.gfa** format. Such files can be obtained with [Unicycler](https://github.com/rrwick/Unicycler) or [SPAdes genome assembler](https://github.com/ablab/spades).
@@ -76,54 +63,47 @@ Klebsiella_pneumoniae
 
 You can specify which species database to use with the **-s** flag. For example:
 ```
-plasmidCC -i testdata/K_pneumoniae_test.fasta -s Klebsiella_pneumoniae
+plasmidCC -i test/K_pneumoniae_test.fasta -s Klebsiella_pneumoniae
 ```
 
 ### Other species
 It is possible to use plasmidCC for other species. However, a custom Centrifuge database will have to be constructed for the desired species. Instructions on how to do this can be found [here](https://ccb.jhu.edu/software/centrifuge/manual.shtml#custom-database).
 Once constructed, the location and name of your custom database can be supplied to plasmidCC by using the **-p** flag:
 ```
-plasmidCC -i testdata/P_aeruginosa_test.fasta -p databases/my_custom_db
+plasmidCC -i test/P_aeruginosa_test.fasta -p databases/my_custom_db
 ```
 
 ### All options
 ```
 $ plasmidCC --help
-usage: plasmidCC -i INPUT [-o OUTPUT] [-n NAME]
-                 (-s SPECIES | -p CUSTOM_DB_PATH) [-l LENGTH] [-t THREADS]
-                 [-P PLASMID_CUTOFF] [-C CHROMOSOME_CUTOFF] [-D] [-g] [-f]
-                 [-k] [--speciesopts] [-v] [-h]
+usage: plasmidCC -i INPUT [-o OUTPUT] [-n NAME] (-s SPECIES | -p CUSTOM_DB_PATH) [-l LENGTH]
+                 [-t THREADS] [-P PLASMID_CUTOFF] [-C CHROMOSOME_CUTOFF] [-D] [-g] [-f] [-k]
+                 [--speciesopts] [-v] [-h]
 
 PlasmidCC: a centrifuge based plasmid prediction tool
 
 General:
   -i INPUT              input file (.fasta or .gfa)
   -o OUTPUT             Output directory
-  -n NAME               Name prefix for output files (default: input file
-                        name)
-  -s SPECIES            Select an embedded species database. Use
-                        --speciesopts for a list of all supported species
-  -p CUSTOM_DB_PATH     Path to a custom centrifuge database (name without
-                        file extensions)
+  -n NAME               Name prefix for output files (default: input file name)
+  -s SPECIES            Select an embedded species database. Use --speciesopts for a list of all
+                        supported species
+  -p CUSTOM_DB_PATH     Path to a custom centrifuge database (name without file extensions)
 
 Parameters:
   -l LENGTH             Minimum sequence length filter (default: 1000)
   -t THREADS            Number of alignment threads to launch (default: 8)
-  -P PLASMID_CUTOFF     Threshold of plasmid fraction to predict contig as
-                        plasmid (default: 0.7)
-  -C CHROMOSOME_CUTOFF  Threshold of plasmid fraction to predict contig as
-                        chromosome (default: 0.3)
+  -P PLASMID_CUTOFF     Threshold of plasmid fraction to predict contig as plasmid (default: 0.7)
+  -C CHROMOSOME_CUTOFF  Threshold of plasmid fraction to predict contig as chromosome (default: 0.3)
 
 Other:
   -D, --download        Download embedded database if not yet downloaded
-  -g, --gplas           Format output to be compatible with gplas (all
-                        unclassified contigs will be labeled as plasmid)
-  -f, --force           Overwrite existing output if the same name is used
+  -g, --gplas           Write an extra output file that is compatible for use with gplas
+  -f, --force           Overwrite existing output if the same name is already used
   -k, --keep            Keep intermediary files
 
 Info:
-  --speciesopts         Prints a list of all supported species for the -s
-                        flag
+  --speciesopts         Prints a list of all supported species for the -s flag
   -v, --version         Prints plasmidCC version
   -h, --help            Prints this message
 ```
@@ -133,7 +113,7 @@ Info:
 #### plasmids.fasta
 Sequences of all contigs predicted to originate from plasmids in FASTA format.
 ```
-grep '>' testEcoli/testEcoli_plasmids.fasta
+grep '>' test/testEcoli/testEcoli_plasmids.fasta
 ```
 ```
 >S20_LN:i:91233_dp:f:0.5815421095375989
@@ -150,7 +130,7 @@ grep '>' testEcoli/testEcoli_plasmids.fasta
 #### centrifuge_classified.txt
 Table containing the predictions made by centrifuge, the total nr. of matches, and the final classification for each contig.
 ```
-head -n 5 testEcoli/testEcoli_centrifuge_classified.txt
+head -n 5 test/testEcoli/testEcoli_centrifuge_classified.txt
 ```
 | readID | chromosome | plasmid | unclassified | total_matches | chromosome_fraction | plasmid_fraction | final_classification |
 | ------ | ---------- | ------- | ------------ | ------------- | ------------------- | ---------------- | -------------------- | 
@@ -165,10 +145,10 @@ head -n 5 testEcoli/testEcoli_centrifuge_classified.txt
 
 By using the **-g** flag, plasmidCC provides an extra output file that can be directly used as input for gplas. See an example below:
 ```
-plasmidCC -i testdata/testEcoli.gfa -s Escherichia_coli -g
+plasmidCC -i test/test_ecoli.gfa -o test -n testEcoli -s Escherichia_coli -g
 ```
 ```
-head -n 10 testEcoli/testEcoli_gplas.tab
+head -n 10 test/testEcoli/testEcoli_gplas.tab
 ```
 | Prob_Chromosome | Prob_Plasmid | Prediction | Contig_name | Contig_length |
 | --------------- | ------------ | ---------- | ----------- | ------------- |
