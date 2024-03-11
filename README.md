@@ -1,9 +1,7 @@
 
 # PlasmidCC
 
-PlasmidCC is a Centrifuge based plasmid classification tool.
-
-PlasmidCC predicts the origin of contigs (plasmid or chromosome).
+PlasmidCC is a plasmid classification tool that uses [Centrifuge](https://ccb.jhu.edu/software/centrifuge) to predict the origin of contigs (plasmid or chromosome).
 
 PlasmidCC is a generalization of [PlasmidEC](https://gitlab.com/mmb-umcu/plasmidEC), which uses multiple classification tools to classify plasmids in _E. coli_ isolates.
 ## Table of contents
