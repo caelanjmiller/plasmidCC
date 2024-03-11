@@ -16,7 +16,7 @@ setup(
     ],
     use_scm_version={"version_file":"plasmidCC/version.py"},
     #version="1.0.0",
-    description="A centrifuge based plasmid prediction tool",
+    description="A Centrifuge based plasmid prediction tool",
     long_description=README,
     long_description_content_type='text/markdown',
     scripts=[script for script in glob.glob("plasmidCC/scripts/*.py")],

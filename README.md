@@ -80,7 +80,7 @@ usage: plasmidCC -i INPUT [-o OUTPUT] [-n NAME] (-s SPECIES | -p CUSTOM_DB_PATH)
                  [-t THREADS] [-P PLASMID_CUTOFF] [-C CHROMOSOME_CUTOFF] [-D] [-g] [-f] [-k]
                  [--speciesopts] [-v] [-h]
 
-PlasmidCC: a centrifuge based plasmid prediction tool
+PlasmidCC: a Centrifuge based plasmid prediction tool
 
 General:
   -i INPUT              input file (.fasta or .gfa)
@@ -88,7 +88,7 @@ General:
   -n NAME               Name prefix for output files (default: input file name)
   -s SPECIES            Select an embedded species database. Use --speciesopts for a list of all
                         supported species
-  -p CUSTOM_DB_PATH     Path to a custom centrifuge database (name without file extensions)
+  -p CUSTOM_DB_PATH     Path to a custom Centrifuge database (name without file extensions)
 
 Parameters:
   -l LENGTH             Minimum sequence length filter (default: 1000)
@@ -128,7 +128,7 @@ grep '>' test/testEcoli/testEcoli_plasmids.fasta
 ```
 
 #### centrifuge_classified.txt
-Table containing the predictions made by centrifuge, the total nr. of matches, and the final classification for each contig.
+Table containing the predictions made by Centrifuge, the total nr. of matches, and the final classification for each contig.
 ```
 head -n 5 test/testEcoli/testEcoli_centrifuge_classified.txt
 ```
@@ -163,13 +163,13 @@ head -n 10 test/testEcoli/testEcoli_gplas.tab
 | 1.0 | 0.0 | Chromosome | S18_LN:i:105440_dp:f:0.9191174721979478 | 105440 |
 
 ### Intermediary files
-By default, intermediary files will get deleted. Use the **-k** flag to keep intermediary files
+By default, intermediary files will get deleted at the end of a run. Use the **-k** flag to keep intermediary files.
 
 #### centrifuge_results.txt
-Raw centrifuge classification output that is used by plasmidCC to produce the 'centrifuge_classified.txt' output.
+Raw Centrifuge classification output that is used by plasmidCC to produce the 'centrifuge_classified.txt' output.
 
 #### summary.txt
 Centrifuge report file summarizing details per classification group.
 
 #### filtered.fasta
-Input sequences (**-i**) filtered for minimum sequence length (**-l**). This file is used when running centrifuge.
+Input sequences (**-i**) filtered for minimum sequence length (**-l**). This file is used when running Centrifuge.

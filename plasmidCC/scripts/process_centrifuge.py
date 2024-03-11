@@ -57,8 +57,8 @@ def extract_gplas(wide_counts, sequence_map, outdir, inname):
 
 def process(indir, inname, outdir, plasmid_cutoff, chromosome_cutoff):
     """
-    Process centrifuge output file.
-    Raw centrifuge output is read, names are assigned to the taxa IDs
+    Process Centrifuge output file.
+    Raw Centrifuge output is read, names are assigned to the taxa IDs
     Counts occurrences of classifications per sequence
     Calculates total matches, fraction of chromosomes and fraction of plasmids
     Votes for classification based on >70% plasmid hits

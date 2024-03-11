@@ -31,7 +31,7 @@ def main(args=sys.argv[1:]):
     """
     Main function creates an argument parser for CLI running. It checks input files and runs the plasmidCC main functionalities.
     """
-    parser = argparse.ArgumentParser(description="PlasmidCC: a centrifuge based plasmid prediction tool", add_help=False)
+    parser = argparse.ArgumentParser(description="PlasmidCC: A Centrifuge based plasmid prediction tool", add_help=False)
     parser.register('action', 'printing', PriorityPrinting)
 
     # argument group for general parameters
@@ -43,7 +43,7 @@ def main(args=sys.argv[1:]):
     # User can either select embedded species or own supplied db
     databasegroup = inputgroup.add_mutually_exclusive_group(required=True)
     databasegroup.add_argument('-s', dest='species', type=utils.check_species, help="Select an embedded species database. Use --speciesopts for a list of all supported species")
-    databasegroup.add_argument('-p', dest='custom_db_path', type=utils.verify_user_db, help="Path to a custom centrifuge database (name without file extensions)")
+    databasegroup.add_argument('-p', dest='custom_db_path', type=utils.verify_user_db, help="Path to a custom Centrifuge database (name without file extensions)")
 
     # Customizable parameters in argument group
     paramgroup = parser.add_argument_group('Parameters')
@@ -121,15 +121,15 @@ def main(args=sys.argv[1:]):
     sequence_map = extract_nodes.extract_nodes(args.input, fastaname, informat, args.length)
     rprint("[bold green]Finished extracting contigs from input file")
 
-    # Run centrifuge
-    rprint("[bold yellow]Running centrifuge...", end='\r')
+    # Run Centrifuge
+    rprint("[bold yellow]Running Centrifuge...", end='\r')
     run_centrifuge.run(fastaname, outdir, cent_db_path, args.threads, inname, pkgdir)
-    rprint("[bold green]Finished running centrifuge")
+    rprint("[bold green]Finished running Centrifuge")
 
-    # Transform centrifuge output
-    rprint("[bold yellow]Processing centrifuge data...", end='\r')
+    # Transform Centrifuge output
+    rprint("[bold yellow]Processing Centrifuge data...", end='\r')
     wide_counts = process_centrifuge.process(outdir, inname, outdir, args.plasmid_cutoff, args.chromosome_cutoff)
-    rprint("[bold green]Finished processing centrifuge data")
+    rprint("[bold green]Finished processing Centrifuge data")
 
     # Gather results/ gplas parsing
     if args.gplas:
