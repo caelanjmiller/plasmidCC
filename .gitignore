@@ -3,10 +3,12 @@
 !*/*.py
 !*/envs/centrifuge.yaml
 plasmidCC/databases/*
+plasmidCC/__pycache__
+plasmidCC/scripts/__pycache__
 test/*
 !test/test_ecoli.gfa
-.snakemake/
 version.py
+
 # Editors
 .vscode/
 .idea/

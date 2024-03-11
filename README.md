@@ -6,231 +6,190 @@ PlasmidCC predicts the origin of contigs (plasmid or chromosome).
 
 PlasmidCC is a generalization of [PlasmidEC](https://gitlab.com/mmb-umcu/plasmidEC), which uses multiple classification tools to classify plasmids in _E. coli_ isolates.
 ## Table of contents
-* [Quick start guide](#quickstart)
-* [Requirements](#requirements)
-* [Supported tools](#supported-tools)
 * [Installation](#installation)
 * [Usage](#usage)
-    * [Input](#input)
-    * [Quick usage](#quick-usage)
-    * [Compatibility with gplas](#compatibility-with-gplas)
-    * [Other species](#other-species)
-    * [All options](#all-options)   
+  * [Input](#input)
+  * [Quick usage](#quick-usage)
+  * [Other species](#other-species)
+  * [All options](#all-options)   
 * [Output files](#output-files)
-* [Acknowledgements](#acknowledgements)
-* [Developer notes](#developer-notes)
+  * [Compatibility with gplas](#compatibility-with-gplas)
+  * [Intermediary files](#intermediary-files)
 
-## Quick start guide
-
-A quick explanation and starting guide for plasmidCC:
-PlasmidCC requires a .gfa file as input (.fasta files are not implemented yet, but most of the code is there). 
-The tool will extract the sequences from the gfa file and will use snakemake and conda to run centrifuge on this fasta file.
-
-To install the tool, run ``` pip install . ``` in the plasmidCC directory, where setup.py is located.
-
-To test the tool run
-```
-plasmidCC -h
-```
-
-To run the test example for _E. coli_, run the following command:
-
-```
-plasmidCC -i testdata/E_coli_test.gfa -o test -n testEcoli -s "Escherichia coli" -D
-```
-This will take the test gfa file in `testdata/`, run plasmidCC using the "Escherichia coli" database. This database is not yet downloaded, so we include `-D` to tell the tool that we want to download the database and put it in the default datbase directory `./databases/`. We give the run the name `testEcoli`
-
-
-
-
-## Requirements
-A conda installation is required to run plasmidCC
-
-## Supported tools
-- [Centrifuge](https://ccb.jhu.edu/software/centrifuge)
 
 ## Installation
-
-Create a conda environment for plasmidCC
+An installation of [Centrifuge](https://ccb.jhu.edu/software/centrifuge) is required to run plasmidCC
+We recommend using a conda environment with the [centrifuge-core](https://bioconda.github.io/recipes/centrifuge-core/README.html) package installed
 ```
-conda create --name plasmidCC -c bioconda --yes python=3.10 mamba
+conda create --name plasmidCC -c conda-forge -c bioconda centrifuge-core=1.0.4.1 pip
 conda activate plasmidCC
+``` 
+
+Install dependencies (This step is only required for the test PyPI server. On the official PyPI server dependencies will be handled automatically)
+```
+pip install biopython==1.83 numpy==1.26.4 pandas==2.2.0 rich==13.7.0 urllib3==2.2.0
 ```
 
-Clone plasmidCC from gitlab:
+Install plasmidCC
 ```
-git clone https://gitlab.com/mmb-umcu/plasmidCC.git
-```
-Move to the new directory:
-```
-cd plasmidCC
+pip install -i https://test.pypi.org/simple/ plasmidCC
 ```
 
-install plasmidCC:
+Verify installation
 ```
-pip install .
+plasmidCC --help
+```
+
+Get test data from gplas repository
+```
+git clone https://gitlab.com/mmb-umcu/gplas2.git
+cd gplas2
 ```
 
 Run plasmidCC:
 ```
-plasmidCC -i testdata/E_coli_test.gfa -o test -n testEcoli -s "Escherichia coli" -D -n testEcoli
+plasmidCC -i test/test_ecoli.gfa -o test -n testEcoli -s "Escherichia_coli" -D
 ```
 
-This will use the test gfa file as input (-i), put in in the 'test' output directory (-o) under the subdirectory named testEcoli (-n), it will look for the E coli database (-s) in the current directory and when not found, it will download it (-D). 
+This will use the test gfa file as input (-i), put in in the 'test' output directory (-o) under the subdirectory named testEcoli (-n), it will look for the embedded E. coli database (-s) and when not found, it will download it (-D). 
 
 ## Usage
 
 ### Input
-
-As input, plasmidCC takes assembled contigs in **.fasta** format **or** an assembly graph in **.gfa** format. Such files can be obtained
-with [SPAdes genome assembler](https://github.com/ablab/spades) or with [Unicycler](https://github.com/rrwick/Unicycler).
+As input, plasmidCC takes assembled contigs in **.fasta** format **or** an assembly graph in **.gfa** format. Such files can be obtained with [Unicycler](https://github.com/rrwick/Unicycler) or [SPAdes genome assembler](https://github.com/ablab/spades).
 
 ### Quick usage
-Out of the box, plasmidCC can be used to predict plasmid contigs of _E. coli_, _K. pneumoniae_, _A. baumannii_, _S. enterica_, _P. aeruginosa_, _E. faecium_, _E. faecalis_ and _S. aureus_. You must specify the species using the **-s** flag. For example:
-
+Out of the box, plasmidCC can be used to predict plasmid contigs of certain embedded species. Use the **-\-speciesopts** flag to see a list of supported species:
 ```
-plasmidCC -i testdata/K_pneumoniae_test.fasta -o K_pneumoniae_test -s "Klebsiella pneumoniae"
+plasmidCC --speciesopts
 ```
-
-
-### Compatibility with gplas
-
--[gplas](https://gitlab.com/mmb-umcu/gplas) is a tool that accurately bins predicted plasmid contigs into individual plasmids.
-
--By using the **-g** flag, plasmidCC provides an extra output file that can be directly used as input for gplas. 
-
--For optimal performance of this feature, we advise to use an assembly graph (in **.gfa** format) as an input for plasmidCC. See an example command below:
-
 ```
-plasmidCC -i testdata/E_coli_test.gfa -o test -n testEcoli_gplas -s "Escherichia coli" -D -n testEcoli -g
-```
-The gplas-compatible output is a **tab separated** file, located at: ${output}/**gplas_format**/${file_name}_plasmid_prediction.tab. See an example below:
-
-```
-head -n 10 E_coli_gplas/gplas_format/E_coli_graph_plasmid_prediction.tab
+General
+Escherichia_coli
+Enterococcus_faecium
+Enterococcus_faecalis
+Salmonella_enterica
+Staphylococcus_aureus
+Acinetobacter_baumannii
+Klebsiella_pneumoniae
 ```
 
-| Prob\_Chromosome | Prob\_Plasmid | Prediction | Contig\_name                              | Contig\_length |
-| ---------------- | ------------- | ---------- | ----------------------------------------- | -------------- |
-| 1                | 0             | Chromosome | S1\_LN:i:346767\_dp:f:0.9966562474408179  | 346767         |
-| 1                | 0             | Chromosome | S10\_LN:i:175297\_dp:f:0.9360667247742771 | 175297         |
-| 0.33             | 0.67          | Plasmid    | S100\_LN:i:1076\_dp:f:2.530236029051145   | 1076           |
-| 1                | 0             | Chromosome | S101\_LN:i:1066\_dp:f:1.9988380278126159  | 1066           |
-| 1                | 0             | Chromosome | S102\_LN:i:1030\_dp:f:2.0266855175827887  | 1030           |
-| 1                | 0             | Chromosome | S11\_LN:i:173576\_dp:f:1.0807318234217165 | 173576         |
-| 1                | 0             | Chromosome | S12\_LN:i:165545\_dp:f:1.0925719220847394 | 165545         |
-| 1                | 0             | Chromosome | S13\_LN:i:158764\_dp:f:1.074893837075452  | 158764         |
-| 1                | 0             | Chromosome | S14\_LN:i:154045\_dp:f:1.0326640429970195 | 154045         |
-
+You can specify which species database to use with the **-s** flag. For example:
+```
+plasmidCC -i testdata/K_pneumoniae_test.fasta -s Klebsiella_pneumoniae
+```
 
 ### Other species
-It is possible to use plasmidCC for other species. However, the following step will need to be completed:
-- 1. A Centrifuge model for the desired species will have to be constructed. The location and name of this model is specified by using the **-p** and **-d** flags. Instructions on how to do this can be found [here](https://ccb.jhu.edu/software/centrifuge/manual.shtml#custom-database).
-
+It is possible to use plasmidCC for other species. However, a custom Centrifuge database will have to be constructed for the desired species. Instructions on how to do this can be found [here](https://ccb.jhu.edu/software/centrifuge/manual.shtml#custom-database).
+Once constructed, the location and name of your custom database can be supplied to plasmidCC by using the **-p** flag:
+```
+plasmidCC -i testdata/P_aeruginosa_test.fasta -p databases/my_custom_db
+```
 
 ### All options
 ```
-$ plasmidCC -h
-usage: plasmidCC -i INPUT [-p CENTRIFUGE_DB_PATH] [-o OUTPUT]
-                 (-s {General,Escherichia coli,Enterococcus faecium,Enterococcus faecalis,Salmonella enterica,Staphylococcus aureus} | -d CENTRIFUGE_DB_NAME)
-                 [-l LENGTH] [-t THREADS] [-D] [-n NAME] [-g] [-f] [-h] [-v]
+$ plasmidCC --help
+usage: plasmidCC -i INPUT [-o OUTPUT] [-n NAME]
+                 (-s SPECIES | -p CUSTOM_DB_PATH) [-l LENGTH] [-t THREADS]
+                 [-P PLASMID_CUTOFF] [-C CHROMOSOME_CUTOFF] [-D] [-g] [-f]
+                 [-k] [--speciesopts] [-v] [-h]
 
 PlasmidCC: a centrifuge based plasmid prediction tool
 
 General:
-  -i INPUT, --input INPUT
-                        input .fasta or .gfa file. (default: None)
-  -p CENTRIFUGE_DB_PATH, --centrifuge_db_path CENTRIFUGE_DB_PATH
-                        Output name used in the gplas files (default: .)
-  -o OUTPUT, --output OUTPUT
-  -s {General,Escherichia coli,Enterococcus faecium,Enterococcus faecalis,Salmonella enterica,Staphylococcus aureus}, --species {General,Escherichia coli,Enterococcus faecium,Enterococcus faecalis,Salmonella enterica,Staphylococcus aureus}
-                        Select one of: [list] or General (default: None)
-  -d CENTRIFUGE_DB_NAME, --centrifuge_db_name CENTRIFUGE_DB_NAME
-                        Output name used in the gplas files (default: unnamed)
+  -i INPUT              input file (.fasta or .gfa)
+  -o OUTPUT             Output directory
+  -n NAME               Name prefix for output files (default: input file
+                        name)
+  -s SPECIES            Select an embedded species database. Use
+                        --speciesopts for a list of all supported species
+  -p CUSTOM_DB_PATH     Path to a custom centrifuge database (name without
+                        file extensions)
 
 Parameters:
-  -l LENGTH, --length LENGTH
-                        Select one of: [list] or General (default: 1000)
-  -t THREADS, --threads THREADS
-                        Output name used in the gplas files (default: 8)
-  -D, --download
-  -n NAME, --name NAME
-  -g, --gplas
-  -f, --force
+  -l LENGTH             Minimum sequence length filter (default: 1000)
+  -t THREADS            Number of alignment threads to launch (default: 8)
+  -P PLASMID_CUTOFF     Threshold of plasmid fraction to predict contig as
+                        plasmid (default: 0.7)
+  -C CHROMOSOME_CUTOFF  Threshold of plasmid fraction to predict contig as
+                        chromosome (default: 0.3)
+
+Other:
+  -D, --download        Download embedded database if not yet downloaded
+  -g, --gplas           Format output to be compatible with gplas (all
+                        unclassified contigs will be labeled as plasmid)
+  -f, --force           Overwrite existing output if the same name is used
+  -k, --keep            Keep intermediary files
 
 Info:
-  -h, --help            Prints this message (default: None)
-  -v, --version         Prints plasmidCC version (default: None)
+  --speciesopts         Prints a list of all supported species for the -s
+                        flag
+  -v, --version         Prints plasmidCC version
+  -h, --help            Prints this message
 ```
 
 ## Output Files
 
-#### ensemble_output.csv
-Main table containing the predictions made by each individual classifier, the total nr. of plasmid votes and the final classification for each contig.
-
-```
-head -n 5 E_coli_test/ensemble_output.csv
-```
-
-| Contig\_name                              | Genome\_id  | RFPlasmid  | Centrifuge | Platon     | Plasmid\_count | Combined\_prediction |
-| ----------------------------------------- | ----------- | ---------- | ---------- | ---------- | -------------- | -------------------- |
-| S1\_LN:i:346767\_dp:f:0.9966562474408179  | test\_ecoli | chromosome | chromosome | chromosome | 0              | chromosome           |
-| S10\_LN:i:175297\_dp:f:0.9360667247742771 | test\_ecoli | chromosome | chromosome | chromosome | 0              | chromosome           |
-| S100\_LN:i:1076\_dp:f:2.530236029051145   | test\_ecoli | chromosome | plasmid    | plasmid    | 2              | plasmid              |
-| S101\_LN:i:1066\_dp:f:1.9988380278126159  | test\_ecoli | chromosome | chromosome | chromosome | 0              | chromosome           |
-
-#### plasmid_contigs.fasta
+#### plasmids.fasta
 Sequences of all contigs predicted to originate from plasmids in FASTA format.
+```
+grep '>' testEcoli/testEcoli_plasmids.fasta
+```
+```
+>S20_LN:i:91233_dp:f:0.5815421095375989
+>S32_LN:i:42460_dp:f:0.6016122804021161
+>S44_LN:i:21171_dp:f:0.5924640018897323
+>S47_LN:i:17888_dp:f:0.5893320957724726
+>S50_LN:i:11225_dp:f:0.6758514700227541
+>S56_LN:i:6837_dp:f:0.5759570101860518
+>S59_LN:i:5519_dp:f:0.5544497698217399
+>S67_LN:i:2826_dp:f:0.6746421335091037
+>S76_LN:i:1486_dp:f:1.3509551203209675
+```
 
+#### centrifuge_classified.txt
+Table containing the predictions made by centrifuge, the total nr. of matches, and the final classification for each contig.
 ```
-grep '>' E_coli_test/plasmid_contigs.fasta
+head -n 5 testEcoli/testEcoli_centrifuge_classified.txt
 ```
-```
->S100_LN:i:1076_dp:f:2.530236029051145
->S37_LN:i:27545_dp:f:2.647645845987835
->S48_LN:i:11456_dp:f:1.4507819940318725
->S49_LN:i:10551_dp:f:1.3637191943487739
->S50_LN:i:9676_dp:f:1.5011735328773061
->S51_LN:i:9084_dp:f:2.6932550771872323
->S52_LN:i:9015_dp:f:2.60828989990341
->S54_LN:i:7604_dp:f:1.4886167382316031
->S57_LN:i:5200_dp:f:1.3890819886029557
->S66_LN:i:3439_dp:f:4.183650771596276
->S68_LN:i:3023_dp:f:2.589395047594386
->S71_LN:i:2870_dp:f:2.5799908536557314
->S72_LN:i:2817_dp:f:1.0382821435571183
->S74_LN:i:2600_dp:f:0.9782899464745628
->S76_LN:i:2354_dp:f:7.237618987589864
->S79_LN:i:2186_dp:f:1.0429091447800045
->S82_LN:i:1893_dp:f:1.3296811087334817
->S83_LN:i:1690_dp:f:3.7257036197991673
->S84_LN:i:1663_dp:f:1.3388510964667213
->S90_LN:i:1457_dp:f:2.515760144942872
->S94_LN:i:1316_dp:f:4.11423204293813
->S96_LN:i:1240_dp:f:1.415327303861984
->S98_LN:i:1164_dp:f:2.8587537599848356
->S99_LN:i:1076_dp:f:1.4379818048479307
-```
-### all_predictions.csv
-Concatenated predictions of the individual classifiers (intermediate file).
+| readID | chromosome | plasmid | unclassified | total_matches | chromosome_fraction | plasmid_fraction | final_classification |
+| ------ | ---------- | ------- | ------------ | ------------- | ------------------- | ---------------- | -------------------- | 
+| S80_LN:i:1427_dp:f:0.9617101819819399 | 2.0 | 0.0 | 0 | 2.0 | 1.0 | 0.0 | chromosome |
+| S81_LN:i:1343_dp:f:4.494970368199747 | 117.0 | 40.0 | 0 | 157.0 | 0.75 | 0.25 | chromosome |
+| S82_LN:i:1253_dp:f:1.182459332915489 | 1.0 | 0.0 | 0 | 1.0 | 1.0 | 0.0 | chromosome |
+| S83_LN:i:1242_dp:f:0.9224653122847608 | 1.0 | 0.0 | 0 | 1.0 | 1.0 | 0.0 | chromosome |
+| S84_LN:i:1063_dp:f:3.2697611578099566 | 118.0 | 33.0 | 0 | 151.0 |  0.78 | 0.22 | chromosome |
 
+### Compatibility with gplas
+[gplas](https://gitlab.com/mmb-umcu/gplas) is a tool that accurately bins predicted plasmid contigs into individual plasmids.
+
+By using the **-g** flag, plasmidCC provides an extra output file that can be directly used as input for gplas. See an example below:
 ```
-head -n 5 E_coli_test/all_predictions.csv
+plasmidCC -i testdata/testEcoli.gfa -s Escherichia_coli -g
 ```
-|                                           |            |            |               |
-| ----------------------------------------- | ---------- | ---------- | ------------- |
-| S7\_LN:i:209197\_dp:f:1.060027589194678   | chromosome | centrifuge | E\_coli\_test |
-| S1\_LN:i:346767\_dp:f:0.9966562474408179  | chromosome | centrifuge | E\_coli\_test |
-| S10\_LN:i:175297\_dp:f:0.9360667247742771 | chromosome | centrifuge | E\_coli\_test |
-| S9\_LN:i:197587\_dp:f:1.094028026559923   | chromosome | centrifuge | E\_coli\_test |
-| S2\_LN:i:341820\_dp:f:1.0689129784313414  | chromosome | centrifuge | E\_coli\_test |
+```
+head -n 10 testEcoli/testEcoli_gplas.tab
+```
+| Prob_Chromosome | Prob_Plasmid | Prediction | Contig_name | Contig_length |
+| --------------- | ------------ | ---------- | ----------- | ------------- |
+| 1.0 | 0.0 | Chromosome | S10_LN:i:198295_dp:f:0.8919341045340952 | 198295 |
+| 1.0 | 0.0 | Chromosome | S11_LN:i:173581_dp:f:0.8682632509656248 | 173581 |
+| 1.0 | 0.0 | Chromosome | S12_LN:i:169985_dp:f:1.0893451820087325 | 169985 |
+| 1.0 | 0.0 | Chromosome | S13_LN:i:169238_dp:f:1.1143772255735436 | 169238 |
+| 1.0 | 0.0 | Chromosome | S14_LN:i:135734_dp:f:0.8900147755192753 | 135734 |
+| 1.0 | 0.0 | Chromosome | S15_LN:i:114916_dp:f:0.8135597349289454 | 114916 |
+| 1.0 | 0.0 | Chromosome | S16_LN:i:112152_dp:f:0.9565731810452665 | 112152 |
+| 1.0 | 0.0 | Chromosome | S17_LN:i:107357_dp:f:1.0935311833495955 | 107357 |
+| 1.0 | 0.0 | Chromosome | S18_LN:i:105440_dp:f:0.9191174721979478 | 105440 |
 
-# Developer notes
-Note for developers (this note will be removed after the final release): the tool starts in plasmidCC.py and imports all other functions it needs. This plasmidCC.py file basically only contains argument parsing and input sanitation. So a quick overview of the process flow:
+### Intermediary files
+By default, intermediary files will get deleted. Use the **-k** flag to keep intermediary files
 
-- `download_centrifuge_db.py` if the specified database directory doesn't contain the database files and the `-D` flag is added
-- `extract_nodes.py` to extract the sequences from the gfa file (here the preliminary code lives for `.fasta` functionality)
-- `run_centrifuge.py` runs snakemake on `run_centrifuge.smk`, does the actual classification
-- `process_centrifuge.py` checks the classification results, adds 'unclassified' labels where necessary and generates the output. Adds gplas output if `-g` is added.
+#### centrifuge_results.txt
+Raw centrifuge classification output that is used by plasmidCC to produce the 'centrifuge_classified.txt' output.
 
-The `utils.py` script contains some general stuff like checking if a directory exists, and returning codes.
+#### summary.txt
+Centrifuge report file summarizing details per classification group.
+
+#### filtered.fasta
+Input sequences (**-i** flag) filtered for minimum sequence length (**-l** flag). This file is used when running centrifuge.
