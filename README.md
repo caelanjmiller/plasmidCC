@@ -176,3 +176,14 @@ Centrifuge report file summarizing details per classification group.
 
 #### filtered.fasta
 Input sequences (**-i**) filtered for minimum sequence length (**-l**). This file is used when running Centrifuge.
+
+
+### Contributions
+
+PlasmidCC has been developed with contributions from Lisa Vader, Malbert Rogers, Julian Paganini, Jesse Kerkvliet, Anita Schürch and Oscar Jordan.
+
+### Citation
+
+If you use plasmidCC, please cite:
+
+(Citation follows)
