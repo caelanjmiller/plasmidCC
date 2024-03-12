@@ -23,7 +23,10 @@ class PriorityPrinting(argparse.Action):
             print(f"plasmidCC version {VERSION}")
         elif option_string == '--speciesopts':
             for species in utils.speciesopts:
-                print(species)
+                if species == 'General':
+                    print(species, "(warning: general database requires >47GB of availabe RAM)")
+                else:
+                    print(species)
         parser.exit()
 
 

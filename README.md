@@ -1,4 +1,5 @@
 
+
 # PlasmidCC
 
 PlasmidCC is a plasmid classification tool that uses [Centrifuge](https://ccb.jhu.edu/software/centrifuge) to predict the origin of contigs (plasmid or chromosome).
@@ -51,7 +52,7 @@ Out of the box, plasmidCC can be used to predict plasmid contigs of certain embe
 plasmidCC --speciesopts
 ```
 ```
-General
+General (warning: general database requires >47GB of availabe RAM)
 Escherichia_coli
 Enterococcus_faecium
 Enterococcus_faecalis
@@ -75,7 +76,9 @@ plasmidCC -i test/P_aeruginosa_test.fasta -p databases/my_custom_db
 
 ### All options
 ```
-$ plasmidCC --help
+plasmidCC --help
+```
+```
 usage: plasmidCC -i INPUT [-o OUTPUT] [-n NAME] (-s SPECIES | -p CUSTOM_DB_PATH) [-l LENGTH]
                  [-t THREADS] [-P PLASMID_CUTOFF] [-C CHROMOSOME_CUTOFF] [-D] [-g] [-f] [-k]
                  [--speciesopts] [-v] [-h]
