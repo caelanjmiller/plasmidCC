@@ -42,7 +42,7 @@ def verify_user_db(arg):
         raise argparse.ArgumentTypeError()
     elif not os.path.isfile(f"{arg}.3.cf"):
         dirname = os.path.dirname(arg)
-        rprint(f"[bold red]Database '{basename}.3.cf' does not exist in '{dirname}'")
+        rprint(f"[bold red]Database '{basename}.3.cf' does not exist in path '{dirname}'")
         rprint("[bold red]Please make sure everything is spelled correctly")
         raise argparse.ArgumentTypeError()
     else:
