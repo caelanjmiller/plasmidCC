@@ -120,9 +120,7 @@ def main(args=sys.argv[1:]):
     os.makedirs(f"{outdir}/logs", exist_ok=True)
 
     # Extract contigs from input file
-    rprint("[bold yellow]Extracting contigs from input file...", end='\r')
     sequence_map = extract_nodes.extract_nodes(args.input, fastaname, informat, args.length)
-    rprint("[bold green]Finished extracting contigs from input file")
 
     # Run Centrifuge
     rprint("[bold yellow]Running Centrifuge...", end='\r')
@@ -130,15 +128,14 @@ def main(args=sys.argv[1:]):
     rprint("[bold green]Finished running Centrifuge")
 
     # Transform Centrifuge output
-    rprint("[bold yellow]Processing Centrifuge data...", end='\r')
+    rprint("[bold yellow]Processing Centrifuge output...", end='\r')
     wide_counts = process_centrifuge.process(outdir, inname, outdir, args.plasmid_cutoff, args.chromosome_cutoff)
-    rprint("[bold green]Finished processing Centrifuge data")
 
-    # Gather results/ gplas parsing
+    # Gplas parsing
     if args.gplas:
-        rprint("[bold yellow]Processing gplas data...", end='\r')
         process_centrifuge.extract_gplas(wide_counts, sequence_map, outdir, inname)
-        rprint("[bold green]Finished processing gplas data")
+
+    rprint("[bold green]Finished processing Centrifuge output")
     
     # Write plasmid contigs
     rprint("[bold yellow]Writing plasmid sequences to fasta...", end='\r')
