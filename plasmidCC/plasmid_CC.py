@@ -150,8 +150,6 @@ def main(args=sys.argv[1:]):
     
     # If the -k flag was not selected, delete intermediary files
     if not args.keep:
-        rprint("[bold yellow]Intermediary files will be deleted")
-        rprint("[bold yellow]Use the -k/--keep flag to keep these files")
         utils.cleanup_intermediary_files(outdir, inname)
 
     utils.quit_tool(0)
