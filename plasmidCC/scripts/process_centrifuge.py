@@ -12,14 +12,13 @@ def write_fasta(processed_df, sequence_map, outdir, inname):
     sequence_names = {key.lstrip('>'): value for key, value in sequence_map.items()}
     plasmids = processed_df[processed_df['final_classification'] == 'plasmid']['readID']
 
-    with open(output_file, 'w') as outfile:
-        for header in plasmids:
-            outfile.write(f">{header}\n{sequence_names[header]}\n")
-    
     if len(plasmids) == 0:
         return False
     else:
-        return True
+        with open(output_file, 'w') as outfile:
+            for header in plasmids:
+                outfile.write(f">{header}\n{sequence_names[header]}\n")
+    return True
 
 
 def remove_spaces(seq_id):
