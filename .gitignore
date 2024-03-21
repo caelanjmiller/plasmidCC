@@ -1,7 +1,6 @@
 
 !plasmidCC/scripts/*.py
 !*/*.py
-!*/envs/centrifuge.yaml
 plasmidCC/databases/*
 plasmidCC/__pycache__
 plasmidCC/scripts/__pycache__
