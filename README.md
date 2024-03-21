@@ -178,11 +178,11 @@ Centrifuge report file summarizing details per classification group.
 Input sequences (**-i**) filtered for minimum sequence length (**-l**). This file is used when running Centrifuge.
 
 
-### Contributions
+## Contributions
 
 PlasmidCC has been developed with contributions from Lisa Vader, Malbert Rogers, Julian Paganini, Jesse Kerkvliet, Anita Schürch and Oscar Jordan.
 
-### Citation
+## Citation
 
 If you use plasmidCC, please cite:
 
