@@ -15,6 +15,8 @@ PlasmidCC is a generalization of [PlasmidEC](https://gitlab.com/mmb-umcu/plasmid
 * [Output files](#output-files)
   * [Compatibility with gplas](#compatibility-with-gplas)
   * [Intermediary files](#intermediary-files)
+* [Contributions](#contributions)
+* [Citation](#citation)
 
 
 ## Installation
