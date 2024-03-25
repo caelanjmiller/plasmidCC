@@ -102,7 +102,8 @@ Parameters:
   -C CHROMOSOME_CUTOFF  Threshold of plasmid fraction to predict contig as chromosome (default: 0.3)
 
 Other:
-  -D, --download        Download embedded database if not yet downloaded
+  -D, --download        Download embedded database if not yet downloaded.
+                        Embedded databases are stored within the plasmidCC package directory
   -g, --gplas           Write an extra output file that is compatible for use with gplas
   -f, --force           Overwrite existing output if the same name is already used
   -k, --keep            Keep intermediary files
