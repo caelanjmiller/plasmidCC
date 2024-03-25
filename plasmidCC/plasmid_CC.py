@@ -57,7 +57,7 @@ def main(args=sys.argv[1:]):
 
     # Utility options
     othergroup = parser.add_argument_group('Other')
-    othergroup.add_argument('-D', '--download', action='store_true', help="Download embedded database if not yet downloaded")
+    othergroup.add_argument('-D', '--download', action='store_true', help=f"Download embedded database if not yet downloaded. Embedded databases are stored within the plasmidCC package directory: {default_db_dir}")
     othergroup.add_argument('-g', '--gplas', action='store_true', help="Write an extra output file that is compatible for use with gplas")
     othergroup.add_argument('-f', '--force', action='store_true', help="Overwrite existing output if the same name is already used")
     othergroup.add_argument('-k', '--keep', action='store_true', help="Keep intermediary files")
