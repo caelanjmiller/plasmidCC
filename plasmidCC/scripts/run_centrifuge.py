@@ -1,16 +1,23 @@
 import subprocess
 import shutil
 import os
+from rich import print as rprint
+from utils import quit_tool
 
-def run(infile, outfile, dbpath, threads,inname):
-    filedir = os.path.abspath(os.path.dirname(__file__))
-    snakefile = os.path.join(filedir,"run_centrifuge.smk")
-    if shutil.which("snakemake"):
-        cmd = f"snakemake --snakefile {snakefile} --use-conda -j1 --config input_file={infile} output_dir={outfile} threads={threads} db_path={dbpath} inname={inname}"
-        try:
-            return(subprocess.call(cmd, shell=True))
-        except subprocess.CalledProcessError as e:
-            print("Centrifuge has run into an error!")
-            return(e.returncode)
+
+def run(fastaname, outdir, cent_db_path, threads, inname, pkgdir):
+    summary = os.path.join(outdir, f"{inname}_summary.txt")
+    results = os.path.join(outdir, f"{inname}_centrifuge_results.txt")
+    logs = os.path.join(outdir, "logs", "centrifuge_log.txt")
+    if shutil.which('centrifuge'):
+        with open(logs, 'w') as log:
+            cmd = f"centrifuge -f --threads {threads} -x {cent_db_path} -U {fastaname} -k 1000 --report-file {summary} -S {results}"
+            try:
+                subprocess.run(cmd, shell=True, check=True, stdout=log, stderr=subprocess.STDOUT)
+            except subprocess.CalledProcessError as e:
+                rprint("[bold red]Centrifuge has run into an error!")
+                rprint(f"[bold red]Check '{logs}' for more information")
+                quit_tool(e.returncode)
     else:
-        print("Snakemake is not installed, please verify your installation.")
+        rprint("[bold red]Centrifuge is not installed, please verify your installation.")
+        quit_tool(-1)
