@@ -89,16 +89,16 @@ def delete_empty_dir(directory_path: Path):
         raise FileNotFoundError
 
 
-def cleanup_intermediary_files(out_directory: Path, inname):
-    delete_file(out_directory / f"{inname}_summary.txt")
-    delete_file(out_directory / f"{inname}_filtered.fasta")
-    delete_file(out_directory /  f"{inname}_centrifuge_results.txt")
+def cleanup_intermediary_files(out_directory: Path, identifier):
+    delete_file(out_directory / f"{identifier}_summary.txt")
+    delete_file(out_directory / f"{identifier}_filtered.fasta")
+    delete_file(out_directory /  f"{identifier}_centrifuge_results.txt")
     delete_file(out_directory /  "logs" / "centrifuge_log.txt")
     delete_empty_dir(out_directory /  "logs")
 
 
-def cleanup_all_files(out_directory, inname):
-    cleanup_intermediary_files(out_directory, inname)
-    delete_file(out_directory /  f"{inname}_plasmids.fasta")
-    delete_file(out_directory /  f"{inname}_centrifuge_classified.txt")
-    delete_file(out_directory /  f"{inname}_gplas.tab")
+def cleanup_all_files(out_directory: Path, identifier):
+    cleanup_intermediary_files(out_directory, identifier)
+    delete_file(out_directory /  f"{identifier}_plasmids.fasta")
+    delete_file(out_directory /  f"{identifier}_centrifuge_classified.txt")
+    delete_file(out_directory /  f"{identifier}_gplas.tab")

@@ -1,14 +1,15 @@
 import os
+from pathlib import Path
 import pandas as pd
 import numpy as np
 
 
-def write_fasta(processed_df, sequence_map, outdir, inname):
+def write_fasta(processed_df, sequence_map, outdir, identifier):
     """
     Writes fasta file with only the plasmid predicted contigs.
     If none are available, sends message.
     """
-    output_file = os.path.join(outdir, f"{inname}_plasmids.fasta")
+    output_file = outdir / f"{identifier}_plasmids.fasta"
     sequence_names = {key.lstrip('>'): value for key, value in sequence_map.items()}
     plasmids = processed_df[processed_df['final_classification'] == 'plasmid']['readID']
 
@@ -28,12 +29,12 @@ def remove_spaces(seq_id):
     return seq_id.split(' ')[0]
 
 
-def extract_gplas(wide_counts, sequence_map, outdir, inname):
+def extract_gplas(wide_counts, sequence_map, outdir: Path, identifier):
     """
     Create gplas output
     """
     wide_counts = wide_counts.copy()
-    output_file = os.path.join(outdir, f"{inname}_gplas.tab")
+    output_file = outdir / f"{identifier}_gplas.tab"
     sequence_lengths = {key.lstrip('>'): len(value) for key, value in sequence_map.items()}
 
     # Replace 'unclassified' with 'plasmid' in Final_classification
@@ -55,7 +56,7 @@ def extract_gplas(wide_counts, sequence_map, outdir, inname):
     wide_counts.to_csv(output_file, sep='\t', index=False)
 
 
-def process(indir, inname, outdir, plasmid_cutoff, chromosome_cutoff):
+def process(indir: Path, identifier, outdir: Path, plasmid_cutoff, chromosome_cutoff):
     """
     Process Centrifuge output file.
     Raw Centrifuge output is read, names are assigned to the taxa IDs
@@ -63,8 +64,8 @@ def process(indir, inname, outdir, plasmid_cutoff, chromosome_cutoff):
     Calculates total matches, fraction of chromosomes and fraction of plasmids
     Votes for classification based on >70% plasmid hits
     """
-    input_path = os.path.join(indir, f"{inname}_centrifuge_results.txt")
-    output_path = os.path.join(outdir, f"{inname}_centrifuge_classified.txt")
+    input_path = indir / f"{identifier}_centrifuge_results.txt"
+    output_path = outdir / "{identifier}_centrifuge_classified.txt"
     centrifuge_raw = pd.read_csv(input_path, sep='\t', header=0)
 
     replace_dict = {2:'chromosome', 3:'plasmid', 0:'unclassified'}

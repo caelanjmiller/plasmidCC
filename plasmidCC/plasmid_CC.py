@@ -12,7 +12,6 @@ import plasmidCC.scripts.process_centrifuge as process_centrifuge
 VERSION = "1.0.1a"
 # Directories
 # Current installed directory
-# pkgdir = os.path.dirname(__file__)
 pkgdir = Path(__file__).resolve().parent
 default_db_dir = pkgdir / "databases"
 
@@ -79,7 +78,7 @@ def main(args=sys.argv[1:]):
         cent_db_name = Path(args.custom_db_path).name.replace("".join(Path(args.custom_db_path).suffixes), "")
         cent_db_dir = Path(args.custom_db_path).resolve()
     
-    cent_db_path = os.path.abspath(os.path.join(cent_db_dir, cent_db_name))
+    cent_db_path = Path(cent_db_dir / cent_db_name).resolve()
 
     # Checks if embedded database already exists or if the user wants to explicitly download it from our Zenodo
     if args.species and not os.path.isfile(f"{cent_db_dir}/{cent_db_name}.3.cf"):
@@ -93,55 +92,57 @@ def main(args=sys.argv[1:]):
 
     rprint(f"[bold green]PlasmidCC will run using the database [bold white]'{cent_db_name}' [bold green]in [bold white]'{cent_db_dir}'")
 
-    infilename = os.path.basename(args.input)  # filename with extension
+    input_file: Path = Path(args.input)  # filename with extension
 
     # Check if the user specified a run name or to use file name data
     if args.name:
-        inname = args.name
-        _, informat = os.path.splitext(infilename)
+        identifier = args.name
+        file_format: str = input_file.suffix
     else:
-        inname, informat = os.path.splitext(infilename)  # filename and extension
-
-    outdir = os.path.abspath(os.path.join(f"{args.output}", f"{inname}"))
+        identifier, file_format = (input_file.stem, "".join(input_file.suffixes))
+    outdir: Path = (Path(args.output) / identifier).resolve()
     rprint(f"[bold green]Output will be saved in [bold white]'{outdir}'")
-    fastaname = os.path.join(outdir, f"{inname}_filtered.fasta")
+    fasta_name: Path = outdir / f"{identifier}_filtered.fasta"
     
     # Check if plasmidCC output already exists
-    if os.path.isfile(f"{outdir}/{inname}_centrifuge_classified.txt") or os.path.isfile(f"{outdir}/{inname}_gplas.tab"):
-        rprint(f"[bold yellow]plasmidCC output is already present for '{inname}'")
+    gplas_output: Path = outdir / f"{identifier}_gplas.tab"
+    centrifuge_classification: Path = outdir / f"{identifier}_centrifuge_classified.txt"
+    if centrifuge_classification.is_file() or gplas_output.is_file():
+        rprint(f"[bold yellow]plasmidCC output is already present for '{identifier}'")
         if args.force:
             rprint("[bold yellow]! Previous output will be overwritten !")
-            utils.cleanup_all_files(outdir, inname)
+            utils.cleanup_all_files(outdir, identifier)
         else:
             rprint("[bold yellow]Please check if all your input arguments are correct")
             rprint("[bold yellow]Use the -f/--force flag to ignore this warning and overwrite existing output")
             utils.quit_tool(-1)
+    
 
     # Make output/logs directory
-    os.makedirs(outdir, exist_ok=True)
-    os.makedirs(f"{outdir}/logs", exist_ok=True)
+    Path.mkdir(outdir, exist_ok=True)
+    Path.mkdir(outdir / "logs", exist_ok=True)
 
     # Extract contigs from input file
-    sequence_map = extract_nodes.extract_nodes(args.input, fastaname, informat, args.length)
+    sequence_map = extract_nodes.extract_nodes(args.input, fasta_name, file_format, args.length)
 
     # Run Centrifuge
     rprint("[bold yellow]Running Centrifuge...", end='\r')
-    run_centrifuge.run(fastaname, outdir, cent_db_path, args.threads, inname, pkgdir)
+    run_centrifuge.run(fasta_name, outdir, cent_db_path, args.threads, identifier, pkgdir)
     rprint("[bold green]Finished running Centrifuge")
 
     # Transform Centrifuge output
     rprint("[bold yellow]Processing Centrifuge output...", end='\r')
-    wide_counts = process_centrifuge.process(outdir, inname, outdir, args.plasmid_cutoff, args.chromosome_cutoff)
+    wide_counts = process_centrifuge.process(outdir, identifier, outdir, args.plasmid_cutoff, args.chromosome_cutoff)
 
     # Gplas parsing
     if args.gplas:
-        process_centrifuge.extract_gplas(wide_counts, sequence_map, outdir, inname)
+        process_centrifuge.extract_gplas(wide_counts, sequence_map, outdir, identifier)
 
     rprint("[bold green]Finished processing Centrifuge output")
     
     # Write plasmid contigs
     rprint("[bold yellow]Writing plasmid sequences to fasta...", end='\r')
-    plasmids = process_centrifuge.write_fasta(wide_counts, sequence_map, outdir, inname)
+    plasmids = process_centrifuge.write_fasta(wide_counts, sequence_map, outdir, identifier)
     if plasmids:
         rprint("[bold green]Finished writing plasmid sequences to fasta")
     else:
@@ -149,7 +150,7 @@ def main(args=sys.argv[1:]):
     
     # If the -k flag was not selected, delete intermediary files
     if not args.keep:
-        utils.cleanup_intermediary_files(outdir, inname)
+        utils.cleanup_intermediary_files(outdir, identifier)
 
     utils.quit_tool(0)
 
