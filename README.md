@@ -1,8 +1,21 @@
-
+<div>
+  <img src="https://img.shields.io/badge/Fork-Mirror-blue?style=flat-square&logo=git&logoColor=white" alt="Fork/Mirror"/>
+</div>
 
 # PlasmidCC
 
 PlasmidCC is a plasmid classification tool that uses [Centrifuge](https://ccb.jhu.edu/software/centrifuge) to predict the origin of contigs (plasmid or chromosome).
+
+⚠️ This repository is a fork/mirror of the original project: [PlasmidCC on GitLab](https://gitlab.com/mmb-umcu/plasmidCC)
+
+- **Original authors:** Lisa Vader, Malbert Rogers, Julian Paganini, Jesse Kerkvliet, Anita Schürch and Oscar Jordan 
+
+- **My contributions:** multithreaded operations, replacement of dated modules, updated documentation  
+- **Upstream development:** occurs on GitLab  
+
+- This mirror exists to showcase my contributions and development history.
+
+---
 
 PlasmidCC is a generalization of [PlasmidEC](https://gitlab.com/mmb-umcu/plasmidEC), which uses multiple classification tools to classify plasmids in _E. coli_ isolates.
 ## Table of contents
