@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 import sys
 import argparse
 from rich import print as rprint
@@ -15,14 +16,15 @@ def quit_tool(exitcode):
 
 
 def is_valid_dir(arg):
-    if not os.path.isdir(arg):
-        rprint(f"[bold red]'{arg}' is not an existing directory, and I am afraid to create it")
+    specified_directory = Path(arg)
+    if not specified_directory.is_dir():
+        rprint(f"[bold red]'{specified_directory.parent}' is not an existing directory.")
         raise argparse.ArgumentTypeError()
-    return arg
+    return specified_directory
 
 
 def is_valid_file(arg, extensions=['fasta', 'gfa']):
-    if not os.path.isfile(arg):
+    if not Path(arg).is_file():
         rprint(f"[bold red]'{arg}' is not an existing file. Please make sure the file exists")
         raise argparse.ArgumentTypeError()
     _, file_extension = os.path.splitext(arg)
@@ -33,21 +35,26 @@ def is_valid_file(arg, extensions=['fasta', 'gfa']):
 
 
 def verify_user_db(arg):
-    filename = os.path.basename(arg)
-    basename, file_extension = os.path.splitext(filename)
-    if file_extension != '':
-        all_extensions = '.'.join(filename.split(os.extsep)[1:])
-        rprint(f"[bold red]Input name '{filename}' contains a file extension")
-        rprint(f"[bold red]Please remove any file extensions from your input name ('.{all_extensions}')")
+    specified_directory: Path = Path(arg)
+
+    if not specified_directory.exists():
+        rprint(f"[bold red] Path does not exist or ")
         raise argparse.ArgumentTypeError()
-    elif not os.path.isfile(f"{arg}.3.cf"):
-        dirname = os.path.dirname(arg)
-        rprint(f"[bold red]Database '{basename}.3.cf' does not exist in path '{dirname}'")
+
+    if not specified_directory.is_dir():
+        rprint(f"[bold red] Path is not a directory")
+        raise argparse.ArgumentTypeError()
+
+    if specified_directory.suffixes:
+        rprint(f"[bold red]Please remove any file extensions from your database directory input ({directory.name})")
+        raise argparse.ArgumentTypeError()
+
+    if not any(specified_directory.glob('*.cf')):
+        rprint(f"[bold red]Centrifuge database files do not exist in path '{specified_directory.parent.resolve()}'")
         rprint("[bold red]Please make sure everything is spelled correctly")
         raise argparse.ArgumentTypeError()
     else:
-        return arg
-
+        return specified_directory
 
 # Database names for embedded species
 dbnames = {"General":"general_plasmid_db",
@@ -67,27 +74,31 @@ def check_species(arg):
     return arg
 
 
-def delete_file(file_path):
-    if os.path.exists(file_path):
-        os.remove(file_path)
+def delete_file(file_path: Path):
+    if file_path.exists():
+        file_path.unlink()
+    else:
+        raise FileNotFoundError
 
 
-def delete_empty_dir(dir_path):
-    if os.path.exists(dir_path):
-        if not any(os.listdir(dir_path)):
-            os.rmdir(dir_path)
+def delete_empty_dir(directory_path: Path):
+    if directory_path.exists():
+        if not any(directory_path.iterdir()):
+            directory_path.rmdir()
+    else:
+        raise FileNotFoundError
 
 
-def cleanup_intermediary_files(outdir, inname):
-    delete_file(os.path.join(outdir, f"{inname}_summary.txt"))
-    delete_file(os.path.join(outdir, f"{inname}_filtered.fasta"))
-    delete_file(os.path.join(outdir, f"{inname}_centrifuge_results.txt"))
-    delete_file(os.path.join(outdir, "logs", "centrifuge_log.txt"))
-    delete_empty_dir(os.path.join(outdir, "logs"))
+def cleanup_intermediary_files(out_directory: Path, inname):
+    delete_file(out_directory / f"{inname}_summary.txt")
+    delete_file(out_directory / f"{inname}_filtered.fasta")
+    delete_file(out_directory /  f"{inname}_centrifuge_results.txt")
+    delete_file(out_directory /  "logs" / "centrifuge_log.txt")
+    delete_empty_dir(out_directory /  "logs")
 
 
-def cleanup_all_files(outdir, inname):
-    cleanup_intermediary_files(outdir, inname)
-    delete_file(os.path.join(outdir, f"{inname}_plasmids.fasta"))
-    delete_file(os.path.join(outdir, f"{inname}_centrifuge_classified.txt"))
-    delete_file(os.path.join(outdir, f"{inname}_gplas.tab"))
+def cleanup_all_files(out_directory, inname):
+    cleanup_intermediary_files(out_directory, inname)
+    delete_file(out_directory /  f"{inname}_plasmids.fasta")
+    delete_file(out_directory /  f"{inname}_centrifuge_classified.txt")
+    delete_file(out_directory /  f"{inname}_gplas.tab")

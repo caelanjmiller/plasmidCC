@@ -1,3 +1,4 @@
+from pathlib import Path
 import os
 import sys
 import argparse
@@ -7,12 +8,13 @@ import plasmidCC.scripts.download_centrifuge_db as download_centrifuge_db
 import plasmidCC.scripts.extract_nodes as extract_nodes
 import plasmidCC.scripts.run_centrifuge as run_centrifuge
 import plasmidCC.scripts.process_centrifuge as process_centrifuge
-from plasmidCC.version import version as VERSION
-#VERSION = "1.0.0"
+# from plasmidCC.version import version as VERSION
+VERSION = "1.0.1a"
 # Directories
 # Current installed directory
-pkgdir = os.path.dirname(__file__)
-default_db_dir = f"{pkgdir}/databases"
+# pkgdir = os.path.dirname(__file__)
+pkgdir = Path(__file__).resolve().parent
+default_db_dir = pkgdir / "databases"
 
 
 class PriorityPrinting(argparse.Action):
@@ -74,9 +76,9 @@ def main(args=sys.argv[1:]):
         cent_db_name = utils.dbnames[args.species]
         cent_db_dir = os.path.abspath(default_db_dir)
     elif args.custom_db_path:
-        cent_db_name = os.path.basename(args.custom_db_path)
-        cent_db_dir = os.path.abspath(os.path.dirname(args.custom_db_path))
-
+        cent_db_name = Path(args.custom_db_path).name.replace("".join(Path(args.custom_db_path).suffixes), "")
+        cent_db_dir = Path(args.custom_db_path).resolve()
+    
     cent_db_path = os.path.abspath(os.path.join(cent_db_dir, cent_db_name))
 
     # Checks if embedded database already exists or if the user wants to explicitly download it from our Zenodo
